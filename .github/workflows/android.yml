@@ -1,34 +1,6 @@
 name: Android APK
 
 on:
-  push:
-    branches: [ "main" ]
-    paths:
-      - "app/**"
-      - "gradle/**"
-      - "gradlew"
-      - "gradlew.bat"
-      - "gradle.properties"
-      - "settings.gradle.kts"
-      - "build.gradle.kts"
-      - "scripts/**"
-      - "model/**"
-      - "models/**"
-      - ".github/**"
-  pull_request:
-    branches: [ "main" ]
-    paths:
-      - "app/**"
-      - "gradle/**"
-      - "gradlew"
-      - "gradlew.bat"
-      - "gradle.properties"
-      - "settings.gradle.kts"
-      - "build.gradle.kts"
-      - "scripts/**"
-      - "model/**"
-      - "models/**"
-      - ".github/**"
   workflow_dispatch:
 
 permissions:
