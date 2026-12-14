@@ -1,0 +1,1 @@
+Run six everyday bidirectional SMaLL-100 samples.
