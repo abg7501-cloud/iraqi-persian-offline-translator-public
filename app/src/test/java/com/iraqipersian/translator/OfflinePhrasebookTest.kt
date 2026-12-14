@@ -457,4 +457,42 @@ class OfflinePhrasebookTest {
         assertEquals("روح", OfflinePhrasebook.translate("برو", false))
     }
 
+
+    @Test
+    fun coversExpandedFamilyTimeAndShoppingVocabulary() {
+        assertEquals("پدربزرگ", OfflinePhrasebook.translate("جد", true))
+        assertEquals("دختر", OfflinePhrasebook.translate("بنت", true))
+        assertEquals("هفته", OfflinePhrasebook.translate("اسبوع", true))
+        assertEquals("ساعت", OfflinePhrasebook.translate("ساعة", true))
+        assertEquals("قیمت", OfflinePhrasebook.translate("سعر", true))
+        assertEquals("ارزان", OfflinePhrasebook.translate("رخيص", true))
+        assertEquals("جد", OfflinePhrasebook.translate("پدربزرگ", false))
+        assertEquals("اسبوع", OfflinePhrasebook.translate("هفته", false))
+        assertEquals("سعر", OfflinePhrasebook.translate("قیمت", false))
+    }
+
+    @Test
+    fun coversExpandedFoodAndWeatherVocabulary() {
+        assertEquals("برنج", OfflinePhrasebook.translate("رز", true))
+        assertEquals("گوشت", OfflinePhrasebook.translate("لحم", true))
+        assertEquals("تخم‌مرغ", OfflinePhrasebook.translate("بيض", true))
+        assertEquals("باران", OfflinePhrasebook.translate("مطر", true))
+        assertEquals("سیب", OfflinePhrasebook.translate("تفاح", true))
+        assertEquals("رز", OfflinePhrasebook.translate("برنج", false))
+        assertEquals("لحم", OfflinePhrasebook.translate("گوشت", false))
+        assertEquals("مطر", OfflinePhrasebook.translate("باران", false))
+    }
+
+    @Test
+    fun coversExpandedColorsAndDescriptions() {
+        assertEquals("سفید", OfflinePhrasebook.translate("ابيض", true))
+        assertEquals("قرمز", OfflinePhrasebook.translate("احمر", true))
+        assertEquals("سریع", OfflinePhrasebook.translate("سريع", true))
+        assertEquals("آسان", OfflinePhrasebook.translate("سهل", true))
+        assertEquals("تمیز", OfflinePhrasebook.translate("نظيف", true))
+        assertEquals("ابيض", OfflinePhrasebook.translate("سفید", false))
+        assertEquals("سريع", OfflinePhrasebook.translate("سریع", false))
+        assertEquals("نظيف", OfflinePhrasebook.translate("تمیز", false))
+    }
+
 }
