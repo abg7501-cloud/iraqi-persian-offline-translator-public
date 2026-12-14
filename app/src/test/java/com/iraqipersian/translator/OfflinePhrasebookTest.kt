@@ -430,4 +430,31 @@ class OfflinePhrasebookTest {
     }
 
 
+
+    @Test
+    fun translatesCommonStandaloneIraqiWords() {
+        assertEquals("من", OfflinePhrasebook.translate("اني", true))
+        assertEquals("تو", OfflinePhrasebook.translate("انت", true))
+        assertEquals("این", OfflinePhrasebook.translate("هذا", true))
+        assertEquals("چه چیزی", OfflinePhrasebook.translate("شنو", true))
+        assertEquals("خانه", OfflinePhrasebook.translate("بيت", true))
+        assertEquals("بیمارستان", OfflinePhrasebook.translate("مستشفى", true))
+        assertEquals("نان", OfflinePhrasebook.translate("خبز", true))
+        assertEquals("گرسنه", OfflinePhrasebook.translate("جوعان", true))
+        assertEquals("برو", OfflinePhrasebook.translate("روح", true))
+    }
+
+    @Test
+    fun translatesCommonStandalonePersianWords() {
+        assertEquals("اني", OfflinePhrasebook.translate("من", false))
+        assertEquals("انت", OfflinePhrasebook.translate("تو", false))
+        assertEquals("هذا", OfflinePhrasebook.translate("این", false))
+        assertEquals("شنو", OfflinePhrasebook.translate("چه چیزی", false))
+        assertEquals("بيت", OfflinePhrasebook.translate("خانه", false))
+        assertEquals("مستشفى", OfflinePhrasebook.translate("بیمارستان", false))
+        assertEquals("خبز", OfflinePhrasebook.translate("نان", false))
+        assertEquals("جوعان", OfflinePhrasebook.translate("گرسنه", false))
+        assertEquals("روح", OfflinePhrasebook.translate("برو", false))
+    }
+
 }
