@@ -1,0 +1,425 @@
+name: Android APK
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "app/**"
+      - "gradle/**"
+      - "gradlew"
+      - "gradlew.bat"
+      - "gradle.properties"
+      - "settings.gradle.kts"
+      - "build.gradle.kts"
+      - "scripts/**"
+      - "model/**"
+      - "models/**"
+      - ".github/**"
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "app/**"
+      - "gradle/**"
+      - "gradlew"
+      - "gradlew.bat"
+      - "gradle.properties"
+      - "settings.gradle.kts"
+      - "build.gradle.kts"
+      - "scripts/**"
+      - "model/**"
+      - "models/**"
+      - ".github/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Keep validation focused on the newest source tree. In particular, a stuck
+# emulator inference run must not block all later build and model-smoke checks.
+concurrency:
+  group: android-apk-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Run once for the dedicated validation commit: download the pinned real
+  # model and exercise both ONNX graphs plus tokenizer on CPU. This is separate
+  # from Android compilation and does not claim an Android-device test.
+  model-smoke:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[run-model-smoke]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU inference dependencies
+        run: python -m pip install --upgrade "numpy==1.26.4" "onnxruntime==1.20.1" "tokenizers==0.21.0" "huggingface_hub==0.27.1"
+      - name: Load pinned model and translate in both directions
+        env:
+          HF_HUB_DISABLE_TELEMETRY: "1"
+        run: python scripts/small100_onnx_smoke_test.py
+
+  nllb-android-smoke:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[run-nllb-android-smoke]') }}
+    # ubuntu-latest (26.04) runner had only 6.7 GB free, less than the
+    # 7.4 GB userdata partition Android Emulator creates for this AVD.
+    # Pin this memory-heavy smoke job to the roomier 24.04 image.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download exact pinned NLLB mobile package for emulator
+        env:
+          HF_HUB_DISABLE_TELEMETRY: "1"
+        run: |
+          python -m pip install --upgrade "huggingface_hub==0.27.1"
+          python - <<'PY'
+          from pathlib import Path
+          from huggingface_hub import hf_hub_download
+
+          target = Path("build/nllb-model")
+          target.mkdir(parents=True, exist_ok=True)
+          files = ("encoder.onnx", "encoder.bin", "decoder.onnx", "decoder.bin", "shared.bin", "tokenizer.json")
+          for name in files:
+              source = hf_hub_download(
+                  repo_id="boat1603/nllb-200-distilled-600M-mobile",
+                  filename=name,
+                  revision="194ce94e41ac1403a2ad4e45c1cf6463e44af69c",
+              )
+              (target / name).write_bytes(Path(source).read_bytes())
+              print(f"Downloaded {name}: {(target / name).stat().st_size} bytes")
+          PY
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0 ndk;27.2.12479018"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      # The emulator action disables acceleration when KVM is unavailable.
+      # Explicitly opt in to its TCG fallback, as required by recent emulator
+      # releases, or the emulator process exits before ADB can connect.
+      - name: Enable KVM or configure TCG fallback
+        run: |
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+          fi
+          if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+            echo "KVM is available; hardware acceleration will be used."
+          else
+            echo "::warning::KVM is unavailable; explicitly enabling emulator TCG fallback."
+            echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
+          fi
+      # Hosted Ubuntu runners have too little free disk for the emulator's
+      # userdata image after SDK setup and the 658 MB model download. Remove
+      # large preinstalled toolchains that this Android job never uses.
+      - name: Reclaim runner disk for Android Emulator
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/powershell
+          # Keep the pinned NDK used to package libc++_shared.so; remove only other preinstalled NDKs.
+          if [ -d /usr/local/lib/android/sdk/ndk ]; then
+            find /usr/local/lib/android/sdk/ndk -mindepth 1 -maxdepth 1 -type d ! -name '27.2.12479018' -exec sudo rm -rf {} +
+          fi
+          sudo rm -rf /usr/local/lib/android/sdk/cmake
+          df -h /
+
+      - name: Run real NLLB inference inside Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          cores: 4
+          ram-size: 6144M
+          heap-size: 1024M
+          # The hosted Ubuntu 24.04 runner has <7.4 GB free for the default
+          # userdata image. A 4 GB data partition is enough for this smoke test
+          # and leaves room for the downloaded 658 MB model package.
+          disk-size: 4G
+          emulator-boot-timeout: 1200
+          disable-linux-hw-accel: auto
+          script: bash .github/scripts/run-nllb-android-smoke.sh
+
+  nllb-model-smoke:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[run-nllb-smoke]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned CPU inference dependencies
+        run: python -m pip install --upgrade "numpy==1.26.4" "onnxruntime==1.20.1" "tokenizers==0.21.0" "huggingface_hub==0.27.1"
+      - name: Load the pinned mobile model and run both translation directions
+        env:
+          HF_HUB_DISABLE_TELEMETRY: "1"
+        run: python scripts/nllb_mobile_onnx_smoke_test.py
+
+  tokenizer-vectors:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[run-tokenizer-vectors]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned reference tokenizer dependencies
+        run: python -m pip install --upgrade "tokenizers==0.21.0" "huggingface_hub==0.27.1"
+      - name: Generate Persian and Arabic reference vectors
+        env:
+          HF_HUB_DISABLE_TELEMETRY: "1"
+        run: python scripts/generate_small100_tokenizer_vectors.py
+
+  android-instrumentation:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[run-android-instrumentation]') }}
+    # Match the roomier Ubuntu 24.04 image used by the successful NLLB
+    # The runner downloads and installs the pinned model before its runtime test.
+    # emulator job; Ubuntu 26.04 leaves too little space for the default AVD.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download exact pinned NLLB mobile package for instrumentation
+        env:
+          HF_HUB_DISABLE_TELEMETRY: "1"
+        run: |
+          python3 -m pip install --disable-pip-version-check "huggingface_hub==0.27.1"
+          python3 - <<'PY'
+          from pathlib import Path
+          from huggingface_hub import hf_hub_download
+
+          target = Path("build/nllb-model")
+          target.mkdir(parents=True, exist_ok=True)
+          files = ("encoder.onnx", "encoder.bin", "decoder.onnx", "decoder.bin", "shared.bin", "tokenizer.json")
+          for name in files:
+              source = hf_hub_download(
+                  repo_id="boat1603/nllb-200-distilled-600M-mobile",
+                  filename=name,
+                  revision="194ce94e41ac1403a2ad4e45c1cf6463e44af69c",
+              )
+              destination = target / name
+              destination.write_bytes(Path(source).read_bytes())
+              print(f"Downloaded {name}: {destination.stat().st_size} bytes")
+          PY
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+        with:
+          # The app build copies libc++_shared.so from this exact pinned NDK.
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0 ndk;27.2.12479018"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      # Make /dev/kvm accessible when the hosted runner provides it. The
+      # emulator action auto-detects KVM; use TCG only as an explicit fallback
+      # because newer emulator builds reject software CPU mode without opt-in.
+      - name: Enable KVM or configure TCG fallback
+        run: |
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+          fi
+          if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+            echo "KVM is available to the runner; hardware acceleration will be used."
+          else
+            echo "::warning::KVM is unavailable; Android Emulator will use slow TCG software CPU emulation."
+            echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
+          fi
+      # Free space for the AVD userdata image while preserving the pinned NDK.
+      - name: Reclaim runner disk for Android Emulator
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/powershell
+          if [ -d /usr/local/lib/android/sdk/ndk ]; then
+            find /usr/local/lib/android/sdk/ndk -mindepth 1 -maxdepth 1 -type d ! -name '27.2.12479018' -exec sudo rm -rf {} +
+          fi
+          sudo rm -rf /usr/local/lib/android/sdk/cmake
+          df -h /
+      - name: Run Android instrumentation tests on API 35 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          cores: 2
+          ram-size: 2048M
+          heap-size: 512M
+          disk-size: 4G
+          emulator-boot-timeout: 1200
+          disable-linux-hw-accel: auto
+          script: bash .github/scripts/run-android-instrumentation.sh
+
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+      contents: write
+    timeout-minutes: 35
+    # Only expose whether signing is configured at job scope. Secret values
+    # are passed exclusively to the two steps that require them.
+    env:
+      HAS_RELEASE_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify NLLB candidate manifest consistency
+        run: python3 scripts/verify_model_manifest.py
+
+      - name: Verify offline and local-data manifest policy
+        run: python3 scripts/verify_offline_policy.py
+
+      - name: Test consent-aware Iraqi-Persian evaluation dataset validator
+        run: python3 scripts/test_validate_iraqi_persian_eval.py
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download pinned upstream tokenizer for Kotlin parity tests
+        env:
+          HF_HUB_DISABLE_TELEMETRY: "1"
+        run: |
+          python -m pip install --disable-pip-version-check "huggingface_hub==0.27.1"
+          python - <<'PY'
+          from pathlib import Path
+          from shutil import copyfile
+          from huggingface_hub import hf_hub_download
+
+          source = hf_hub_download(
+              repo_id="casawolice/small100-onnx",
+              filename="tokenizer.json",
+              revision="a0d8498bbf489866eeff5e53b53f6997d2b299db",
+          )
+          target = Path("app/build/test-fixtures/small100/tokenizer.json")
+          target.parent.mkdir(parents=True, exist_ok=True)
+          copyfile(source, target)
+          print(f"Prepared pinned tokenizer fixture: {target} ({target.stat().st_size} bytes)")
+          PY
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0 ndk;27.2.12479018"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      # Pull requests always build the unsigned debug APK. Release signing is
+      # restricted to trusted push/manual/scheduled runs and requires all four secrets.
+      - name: Prepare stable signing key
+        if: ${{ github.event_name != 'pull_request' && env.HAS_RELEASE_SIGNING == 'true' }}
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/translator-release.jks"
+          chmod 600 "$RUNNER_TEMP/translator-release.jks"
+
+      - name: Run unit tests and build signed release APK
+        if: ${{ github.event_name != 'pull_request' && env.HAS_RELEASE_SIGNING == 'true' }}
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/translator-release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          SMALL100_TOKENIZER_JSON: ${{ github.workspace }}/app/build/test-fixtures/small100/tokenizer.json
+        run: gradle testDebugUnitTest assembleRelease bundleRelease
+
+      - name: Run unit tests and build debug APK
+        if: ${{ github.event_name == 'pull_request' || env.HAS_RELEASE_SIGNING != 'true' }}
+        env:
+          SMALL100_TOKENIZER_JSON: ${{ github.workspace }}/app/build/test-fixtures/small100/tokenizer.json
+        run: gradle testDebugUnitTest assembleDebug
+
+      - name: Verify signed release outputs and generate checksums
+        if: ${{ github.event_name != 'pull_request' && env.HAS_RELEASE_SIGNING == 'true' }}
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          AAB="app/build/outputs/bundle/release/app-release.aab"
+          EVIDENCE="build/release-verification"
+          APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          mkdir -p "$EVIDENCE"
+          test -s "$APK"
+          test -s "$AAB"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK" > "$EVIDENCE/apk-signature.txt" 2>&1
+          LC_ALL=C jarsigner -verify -certs "$AAB" > "$EVIDENCE/aab-signature.txt" 2>&1
+          grep -Fq "jar verified." "$EVIDENCE/aab-signature.txt"
+          {
+            echo "commit=$GITHUB_SHA"
+            sha256sum "$APK" "$AAB"
+          } > "$EVIDENCE/SHA256SUMS"
+          echo "Verified APK and AAB signatures and generated SHA-256 checksums."
+
+      - name: Reclaim Actions artifact quota before publishing current release
+        if: ${{ github.event_name != 'pull_request' && env.HAS_RELEASE_SIGNING == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          artifact_ids="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/artifacts?per_page=100" --jq '.artifacts[] | select(.expired == false and ((.name | startswith("iraqi-persian-translator-release")) or (.name | startswith("iraqi-persian-translator-debug")) or .name == "small100-upstream-tokenizer-golden-vectors")) | .id')"
+          if [ -z "$artifact_ids" ]; then
+            echo "No stale translator release artifacts need cleanup."
+            exit 0
+          fi
+          deleted=0
+          while IFS= read -r artifact_id; do
+            [ -n "$artifact_id" ] || continue
+            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/$artifact_id"
+            deleted=$((deleted + 1))
+          done <<< "$artifact_ids"
+          echo "Deleted $deleted stale translator release/test artifacts before uploading this commit's APK."
+
+      - name: Publish signed APK as a GitHub Release asset
+        if: ${{ github.event_name != 'pull_request' && env.HAS_RELEASE_SIGNING == 'true' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-${{ github.sha }}
+          name: Android APK ${{ github.sha }}
+          prerelease: true
+          generate_release_notes: false
+          files: |
+            app/build/outputs/apk/release/app-release.apk
+            build/release-verification/SHA256SUMS
+
+      - name: Write build summary
+        if: always()
+        run: |
+          {
+            echo "## Android CI summary"
+            echo
+            echo "- Event: ${GITHUB_EVENT_NAME}"
+            echo "- Ref: ${GITHUB_REF}"
+            echo "- Commit: ${GITHUB_SHA}"
+            echo "- Job status: **$JOB_STATUS**"
+            echo "- Release signing configured: **$SIGNING_CONFIGURED**"
+            echo "- Pull requests use the unsigned debug APK; release signing is disabled for PRs."
+            echo "- Scheduled validation is disabled; runs are triggered by relevant source changes or manually."
+            echo "- APK distribution uses GitHub Release assets only; Actions artifacts are not uploaded to avoid consuming the shared artifact storage allowance."
+          } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          JOB_STATUS: ${{ job.status }}
+          SIGNING_CONFIGURED: ${{ env.HAS_RELEASE_SIGNING }}
