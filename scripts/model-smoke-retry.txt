@@ -1,0 +1,1 @@
+Retry marker for the pinned SMaLL-100 CPU smoke-test workflow.
