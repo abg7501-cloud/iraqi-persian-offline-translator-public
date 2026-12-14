@@ -17,7 +17,7 @@ jobs:
   # model and exercise both ONNX graphs plus tokenizer on CPU. This is separate
   # from Android compilation and does not claim an Android-device test.
   model-smoke:
-    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[run-model-smoke]') }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-model-smoke]')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     steps:
@@ -33,7 +33,7 @@ jobs:
         run: python scripts/small100_onnx_smoke_test.py
 
   nllb-android-smoke:
-    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[run-nllb-android-smoke]') }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-nllb-android-smoke]')) }}
     # ubuntu-latest (26.04) runner had only 6.7 GB free, less than the
     # 7.4 GB userdata partition Android Emulator creates for this AVD.
     # Pin this memory-heavy smoke job to the roomier 24.04 image.
@@ -124,7 +124,7 @@ jobs:
           script: bash .github/scripts/run-nllb-android-smoke.sh
 
   nllb-model-smoke:
-    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[run-nllb-smoke]') }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-nllb-smoke]')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -140,7 +140,7 @@ jobs:
         run: python scripts/nllb_mobile_onnx_smoke_test.py
 
   tokenizer-vectors:
-    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[run-tokenizer-vectors]') }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-tokenizer-vectors]')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -156,7 +156,7 @@ jobs:
         run: python scripts/generate_small100_tokenizer_vectors.py
 
   android-instrumentation:
-    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[run-android-instrumentation]') }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-android-instrumentation]')) }}
     # Match the roomier Ubuntu 24.04 image used by the successful NLLB
     # The runner downloads and installs the pinned model before its runtime test.
     # emulator job; Ubuntu 26.04 leaves too little space for the default AVD.
