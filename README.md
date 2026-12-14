@@ -62,23 +62,17 @@
 
 برنامه مدل را از اینترنت دریافت نمی‌کند. فایل‌ها باید از قبل روی دستگاه باشند و از طریق انتخاب‌گر پوشه وارد شوند. manifest و کد برنامه SHA-256 مورد انتظار را بررسی می‌کنند. این کنترل، تطبیق فایل با digest پین‌شده را می‌سنجد و به‌تنهایی امضای ناشر یا کیفیت مدل را ثابت نمی‌کند.
 
-## دریافت APK آزمایشی
+## دریافت APK آزمایشی (مخزن عمومی)
 
-آخرین APK که ساخت، امضا و چهار تست Instrumentation آن روی همان commit در CI موفق بوده، از commit زیر است:
+آخرین APK ساخته‌شده در مخزن عمومی:
 
-- Commit: `3361bdeafae0ba02b0a6126341c6ca2dc3b5cae8`
-- [دانلود مستقیم app-release.apk](https://github.com/abg7501-cloud/iraqi-persian-offline-translator/releases/download/android-3361bdeafae0ba02b0a6126341c6ca2dc3b5cae8/app-release.apk)
-- [صفحهٔ Release](https://github.com/abg7501-cloud/iraqi-persian-offline-translator/releases/tag/android-3361bdeafae0ba02b0a6126341c6ca2dc3b5cae8)
-- [SHA256SUMS](https://github.com/abg7501-cloud/iraqi-persian-offline-translator/releases/download/android-3361bdeafae0ba02b0a6126341c6ca2dc3b5cae8/SHA256SUMS)
-- [CI موفق همان commit](https://github.com/abg7501-cloud/iraqi-persian-offline-translator/actions/runs/49139047452)
+- [دانلود مستقیم app-debug.apk](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-debug-f4069dd9de0705a6b6258af91626e5e952e288e2/app-debug.apk)
+- [صفحهٔ انتشار عمومی](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/tag/android-debug-f4069dd9de0705a6b6258af91626e5e952e288e2)
+- [گزارش ساخت موفق در GitHub Actions](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49211499453)
 
-اندازهٔ APK برابر 190,034,394 بایت و SHA-256 آن برابر است با:
+این فایل APK از نوع **Debug و بدون امضای انتشار (Release signing)** است؛ اندازهٔ ثبت‌شدهٔ آن 190,591,167 بایت است. ساخت و آزمون‌های Unit در CI موفق بوده‌اند، اما آزمون‌های Instrumentation و بررسی اجرای مدل در این اجرای عمومی انجام نشده‌اند. بنابراین این موفقیت را نباید تأیید کامل برنامه روی گوشی واقعی یا تأیید کیفیت ترجمه دانست.
 
-```
-9ebdbc49ab7eef6db36eb8eae1d6c57cc939648d889fbd9d301451f50adb35aa
-```
-
-این فایل نسخهٔ آزمایشی/prerelease است، مدل 658MB را در خود ندارد و به‌روزرسانی روی نصب‌های قبلی فقط در صورت یکسان‌بودن گواهی امضا امکان‌پذیر است. مخزن Private است؛ برای دانلود باید با حسابی وارد شوید که به مخزن دسترسی دارد.
+برای ساخت APK امضاشدهٔ انتشار، باید چهار GitHub Actions Secret با مقادیر واقعی یک Keystore معتبر تنظیم شوند: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` و `ANDROID_KEY_PASSWORD`. نام این Secretها به‌تنهایی کافی نیست. فایل Keystore و رمزهای آن را در مخزن، کد، Issue یا گفت‌وگو منتشر نکنید و نسخهٔ پشتیبان امن از Keystore نگه دارید؛ از دست‌دادن کلید می‌تواند به‌روزرسانی نصب‌های قبلی را مختل کند.
 
 ## ساخت و آزمون توسعه‌دهندگان
 
