@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "upstream_repository": "casawolice/small100-onnx",
+  "upstream_revision": "a0d8498bbf489866eeff5e53b53f6997d2b299db",
+  "tokenizer_sha256_observed": "e4fb8024a6278640a0e4a2f813e4ed4e0b531cadb12a54e10283a2ed5faf6bf3",
+  "language_tokens_sha256_observed": "c638e65941c57577fff6321d5be72b2b25afc39fde7d6a48adecd2e44b504ddf",
+  "language_ids": {
+    "ar": 128006,
+    "fa": 128025
+  },
+  "eos_id": 2,
+  "note": "Reference outputs from upstream tokenizers library; observed hashes are not independently trusted authenticity pins.",
+  "vectors": [
+    {
+      "id": "ar-greeting",
+      "text": "شلونك؟",
+      "source_language": "ar",
+      "target_language": "fa",
+      "tokenizer_ids": [
+        1794,
+        674,
+        740,
+        837,
+        2282,
+        2
+      ],
+      "encoder_input_ids": [
+        128025,
+        1794,
+        674,
+        740,
+        837,
+        2282,
+        2
+      ],
+      "decoded_text": "شلونك؟"
+    },
+    {
+      "id": "ar-question",
+      "text": "وين رايح؟",
+      "source_language": "ar",
+      "target_language": "fa",
+      "tokenizer_ids": [
+        94376,
+        577,
+        117386,
+        2282,
+        2
+      ],
+      "encoder_input_ids": [
+        128025,
+        94376,
+        577,
+        117386,
+        2282,
+        2
+      ],
+      "decoded_text": "وين رايح؟"
+    },
+    {
+      "id": "ar-market",
+      "text": "أريد أروح للسوق اليوم.",
+      "source_language": "ar",
+      "target_language": "fa",
+      "tokenizer_ids": [
+        1457,
+        18836,
+        1457,
+        2159,
+        1183,
+        100808,
+        8591,
+        14161,
+        5,
+        2
+      ],
+      "encoder_input_ids": [
+        128025,
+        1457,
+        18836,
+        1457,
+        2159,
+        1183,
+        100808,
+        8591,
+        14161,
+        5,
+        2
+      ],
+      "decoded_text": "أريد أروح للسوق اليوم."
+    },
+    {
+      "id": "ar-thanks",
+      "text": "شكراً جزيلاً",
+      "source_language": "ar",
+      "target_language": "fa",
+      "tokenizer_ids": [
+        61603,
+        1589,
+        1296,
+        1934,
+        8631,
+        2429,
+        1296,
+        2
+      ],
+      "encoder_input_ids": [
+        128025,
+        61603,
+        1589,
+        1296,
+        1934,
+        8631,
+        2429,
+        1296,
+        2
+      ],
+      "decoded_text": "شكراً جزيلاً"
+    },
+    {
+      "id": "fa-greeting",
+      "text": "حالت چطوره؟",
+      "source_language": "fa",
+      "target_language": "ar",
+      "tokenizer_ids": [
+        23949,
+        2209,
+        1824,
+        33253,
+        2282,
+        2
+      ],
+      "encoder_input_ids": [
+        128006,
+        23949,
+        2209,
+        1824,
+        33253,
+        2282,
+        2
+      ],
+      "decoded_text": "حالت چطوره؟"
+    },
+    {
+      "id": "fa-market",
+      "text": "امروز به بازار می‌روم.",
+      "source_language": "fa",
+      "target_language": "ar",
+      "tokenizer_ids": [
+        20706,
+        238,
+        21858,
+        570,
+        70821,
+        5,
+        2
+      ],
+      "encoder_input_ids": [
+        128006,
+        20706,
+        238,
+        21858,
+        570,
+        70821,
+        5,
+        2
+      ],
+      "decoded_text": "امروز به بازار می روم."
+    },
+    {
+      "id": "fa-request",
+      "text": "لطفاً کمکم کن.",
+      "source_language": "fa",
+      "target_language": "ar",
+      "tokenizer_ids": [
+        76483,
+        1296,
+        31066,
+        550,
+        8382,
+        5,
+        2
+      ],
+      "encoder_input_ids": [
+        128006,
+        76483,
+        1296,
+        31066,
+        550,
+        8382,
+        5,
+        2
+      ],
+      "decoded_text": "لطفاً کمکم کن."
+    },
+    {
+      "id": "fa-mixed-punctuation",
+      "text": "سلام، خوبی؟",
+      "source_language": "fa",
+      "target_language": "ar",
+      "tokenizer_ids": [
+        22164,
+        52,
+        47578,
+        2282,
+        2
+      ],
+      "encoder_input_ids": [
+        128006,
+        22164,
+        52,
+        47578,
+        2282,
+        2
+      ],
+      "decoded_text": "سلام، خوبی؟"
+    }
+  ]
+}
