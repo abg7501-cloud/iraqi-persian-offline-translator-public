@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "packageId": "nllb-200-distilled-600m-int8-mobile",
+  "status": "integrated-experimental",
+  "model": {
+    "family": "NLLB-200 distilled 600M",
+    "quantization": "INT8",
+    "sourceRepository": "boat1603/nllb-200-distilled-600M-mobile",
+    "sourceRevision": "194ce94e41ac1403a2ad4e45c1cf6463e44af69c",
+    "license": "CC-BY-NC-4.0",
+    "languageCodes": {"iraqiArabic": "acm_Arab", "persian": "pes_Arab"}
+  },
+  "runtime": {
+    "engine": "ONNX Runtime",
+    "provider": "CPU",
+    "requiredFilesMustShareDirectory": true,
+    "notes": [
+      "The six pinned files are imported locally and verified against SHA-256 before use.",
+      "MainActivity uses exact reviewed phrasebook matches first; unknown input may use NLLB only after import, package verification, and device-memory preflight.",
+      "The ONNX runtime is connected to the app but remains experimental; successful inference does not certify Iraqi dialect quality.",
+      "The decoder emits next_token and uses greedy decoding with the verified tokenizer and language codes."
+    ]
+  },
+  "files": [
+    {"name":"encoder.onnx","sizeBytes":4590467,"sha256":"c776129b906fff1a29cddde26d7f6b1980fba3a91da5963ff759e8aba338f192"},
+    {"name":"encoder.bin","sizeBytes":155353088,"sha256":"17b46e94fb7bf5cce244356d3a45d4d2c99b22791d82d0a9d3bda937406da85b"},
+    {"name":"decoder.onnx","sizeBytes":10115640,"sha256":"2ff9baa71ae0ff15f848fc71e7e30c2753afffa4c1481cd42e6bca671f76d6bb"},
+    {"name":"decoder.bin","sizeBytes":208437248,"sha256":"a5a9a6cfcbb7bcccf09bef86ead95ba0e6e6bfb993b005631e4fc57b72e6f053"},
+    {"name":"shared.bin","sizeBytes":262354944,"sha256":"db4bec614ad38a9aacbb3c5be9e7dffb55630050b9e3994025759c5668bfd60a"},
+    {"name":"tokenizer.json","sizeBytes":17331224,"sha256":"8ac789ad7dabea44d41537822d48c516ba358374c51813e2cba78c006e150c94"}
+  ],
+  "totalSizeBytes": 658182611,
+  "distributionPolicy": {
+    "bundledInApk": false,
+    "downloadedByApp": false,
+    "enabledByDefault": false,
+    "reason": "The runtime is integrated experimentally, but the model remains optional and user-imported. Its CC-BY-NC-4.0 license, quality, and device compatibility prevent treating it as a generally distributable production model."
+  },
+  "attribution": [
+    "Meta AI / NLLB Team: No Language Left Behind: Scaling Human-Centered Machine Translation (2022).",
+    "Xenova: INT8 ONNX export.",
+    "boat1603: memory-lean mobile ONNX graph and external-weight layout."
+  ],
+  "verificationSources": [
+    "https://huggingface.co/boat1603/nllb-200-distilled-600M-mobile",
+    "https://huggingface.co/ADPer/nllb-200-distilled-600M-mobile/blob/main/README.md"
+  ]
+}
