@@ -70,7 +70,7 @@
 
 - [دانلود مستقیم app-release.apk امضاشده](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-a139590303f2b93caa24bb9217c1d62673fb7100/app-release.apk)
 - [صفحهٔ انتشار عمومی](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/tag/android-a139590303f2b93caa24bb9217c1d62673fb7100)
-- [گزارش ساخت و آزمون موفق در GitHub Actions، Run شمارهٔ 70](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49597357715)
+- [گزارش ساخت و آزمون موفق در GitHub Actions، Run شمارهٔ 73 (نسخهٔ جدید با پخش گفتار آفلاین)](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49599517770)
 - [فایل checksum برای بررسی سلامت دانلود](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-a139590303f2b93caa24bb9217c1d62673fb7100/SHA256SUMS)
 
 این فایل APK از نوع **Release امضاشده** است. در Run شمارهٔ 70، ساخت APK و AAB، بررسی امضاها و تولید checksum موفق شدند. تست‌های Android و smoke testهای مدل نیز در همان اجرا موفق شدند. این نتیجه، کیفیت ترجمهٔ آزاد یا سازگاری روی همهٔ گوشی‌های واقعی را تأیید نمی‌کند.
