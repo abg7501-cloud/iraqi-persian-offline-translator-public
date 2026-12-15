@@ -1122,13 +1122,22 @@ class MainActivity : Activity() {
 
     private fun speakWithOfflineVoice(text: String, localeTag: String) {
         val engine = textToSpeech ?: return
-        val voice = engine.voices
+        val offlineVoices = engine.voices
             ?.filter { !it.isNetworkConnectionRequired }
-            ?.firstOrNull { SpeechLocaleSupport.containsExactLocale(localeTag, listOf(it.locale.toLanguageTag())) }
+            .orEmpty()
+        val voice = offlineVoices.firstOrNull {
+            SpeechLocaleSupport.containsExactLocale(localeTag, listOf(it.locale.toLanguageTag()))
+        } ?: offlineVoices.firstOrNull {
+            SpeechLocaleSupport.isCompatibleLanguage(localeTag, it.locale.toLanguageTag())
+        }
         if (voice == null) {
-            val languageName = if (localeTag == "ar-IQ") "عربی عراقی" else "فارسی"
-            toast("صدای آفلاین دقیق برای $languageName روی دستگاه نصب نیست؛ اینترنت استفاده نمی‌شود.")
+            val languageName = if (localeTag == "ar-IQ") "عربی" else "فارسی"
+            toast("هیچ صدای آفلاین سازگار برای $languageName روی دستگاه نصب نیست؛ اینترنت استفاده نمی‌شود.")
             return
+        }
+        if (!SpeechLocaleSupport.containsExactLocale(localeTag, listOf(voice.locale.toLanguageTag()))) {
+            val spokenLanguage = if (localeTag == "ar-IQ") "عربی عمومی/منطقه‌ای" else "فارسی با گونهٔ منطقه‌ای دیگر"
+            toast("صدای دقیق منطقه‌ای موجود نیست؛ از $spokenLanguage آفلاین استفاده می‌شود.")
         }
         if (engine.setVoice(voice) != TextToSpeech.SUCCESS) {
             toast("صدای آفلاین انتخاب‌شده فعال نشد.")
