@@ -10,6 +10,7 @@ on:
       - '*.gradle*'
       - '.github/workflows/android.yml'
       - '.github/scripts/**'
+      - 'README.md'
   workflow_dispatch:
 
 permissions:
