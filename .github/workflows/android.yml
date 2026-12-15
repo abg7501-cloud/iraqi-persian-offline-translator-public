@@ -320,6 +320,36 @@ jobs:
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/translator-release.jks"
           chmod 600 "$RUNNER_TEMP/translator-release.jks"
 
+      # Show only entry alias names; never print passwords, private keys, or the keystore contents.
+      - name: Diagnose release keystore aliases (names only)
+        if: ${{ github.event_name != 'pull_request' && env.HAS_RELEASE_SIGNING == 'true' }}
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/translator-release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +x
+          if ! listing="$(keytool -list -keystore "$ANDROID_KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" 2>&1)"; then
+            echo "::error::Could not read the keystore. Check the keystore file and store password; credential values are not printed."
+            exit 1
+          fi
+          aliases="$(printf '%s\\n' "$listing" | awk -F', ' '/PrivateKeyEntry/ { print $1 }')"
+          unset listing
+          if [ -z "$aliases" ]; then
+            echo "::error::No private-key entry aliases were found in this keystore."
+            exit 1
+          fi
+          echo "Private-key alias names found in the keystore:"
+          printf '%s\\n' "$aliases"
+          if printf '%s\\n' "$aliases" | grep -Fqx -- "$ANDROID_KEY_ALIAS"; then
+            echo "Configured ANDROID_KEY_ALIAS is present in this keystore."
+          else
+            echo "::error::Configured ANDROID_KEY_ALIAS is not present in this keystore."
+            exit 1
+          fi
+
       - name: Run unit tests and build signed release APK
         if: ${{ github.event_name != 'pull_request' && env.HAS_RELEASE_SIGNING == 'true' }}
         env:
