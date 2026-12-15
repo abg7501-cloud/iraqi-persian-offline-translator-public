@@ -57,6 +57,8 @@ internal class NllbOnnxTranslator private constructor(
             val hidden = encoderResult.get("last_hidden_state").orElseThrow() as OnnxTensor
             decoderMask = longTensor(sourceMaskValues)
 
+            // Match the pinned reference smoke path: the first merged-decoder input is [EOS, target-language].
+            // Its next_token tensor contains a position per decoder input token; select the final position.
             // The merged decoder requires all self/cross KV inputs on its first call.
             for (layer in 0 until DECODER_LAYERS) {
                 for (kind in listOf("decoder", "encoder")) {
