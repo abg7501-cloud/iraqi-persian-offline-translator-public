@@ -36,4 +36,33 @@ class SpeechLocaleSupportTest {
         assertFalse(SpeechLocaleSupport.containsExactLocale(" ", listOf("ar-IQ")))
         assertFalse(SpeechLocaleSupport.containsExactLocale("ar-IQ", listOf("", "   ")))
     }
+
+    @Test
+    fun acceptsOnlyExactRegionalVoicesThatDoNotRequireNetwork() {
+        assertTrue(
+            SpeechLocaleSupport.containsExactOfflineVoice(
+                "ar-IQ",
+                listOf(
+                    SpeechVoiceDescriptor("ar", false),
+                    SpeechVoiceDescriptor("ar-SA", false),
+                    SpeechVoiceDescriptor("ar-IQ", true),
+                    SpeechVoiceDescriptor("ar-IQ", false)
+                )
+            )
+        )
+    }
+
+    @Test
+    fun rejectsGenericRegionalMismatchAndNetworkOnlyVoices() {
+        assertFalse(
+            SpeechLocaleSupport.containsExactOfflineVoice(
+                "ar-IQ",
+                listOf(
+                    SpeechVoiceDescriptor("ar", false),
+                    SpeechVoiceDescriptor("ar-SA", false),
+                    SpeechVoiceDescriptor("ar-IQ", true)
+                )
+            )
+        )
+    }
 }
