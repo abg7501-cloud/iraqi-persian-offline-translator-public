@@ -17,12 +17,19 @@ internal object SpeechLocaleSupport {
         return availableTags.any { canonicalTag(it) == requested }
     }
 
-    /** A voice is eligible only when its full regional tag matches and it needs no network. */
-    fun containsExactOfflineVoice(
+    /** Exact region is preferred; same-language regional/generic voices are a safe offline fallback. */
+    fun isCompatibleLanguage(requestedTag: String, availableTag: String): Boolean {
+        val requestedLanguage = canonicalTag(requestedTag).substringBefore('-')
+        val availableLanguage = canonicalTag(availableTag).substringBefore('-')
+        return requestedLanguage.isNotEmpty() && requestedLanguage == availableLanguage
+    }
+
+    /** A voice is eligible only when it is offline and speaks the requested language. */
+    fun containsCompatibleOfflineVoice(
         requestedTag: String,
         voices: Collection<SpeechVoiceDescriptor>
     ): Boolean = voices.any { voice ->
-        !voice.requiresNetwork && containsExactLocale(requestedTag, listOf(voice.localeTag))
+        !voice.requiresNetwork && isCompatibleLanguage(requestedTag, voice.localeTag)
     }
 
     private fun canonicalTag(tag: String): String =
