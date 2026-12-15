@@ -335,15 +335,15 @@ jobs:
             echo "::error::Could not read the keystore. Check the keystore file and store password; credential values are not printed."
             exit 1
           fi
-          aliases="$(printf '%s\\n' "$listing" | awk -F', ' '/PrivateKeyEntry/ { print $1 }')"
+          aliases="$(printf '%s\n' "$listing" | awk -F', ' '/PrivateKeyEntry/ { print $1 }')"
           unset listing
           if [ -z "$aliases" ]; then
             echo "::error::No private-key entry aliases were found in this keystore."
             exit 1
           fi
           echo "Private-key alias names found in the keystore:"
-          printf '%s\\n' "$aliases"
-          if printf '%s\\n' "$aliases" | grep -Fqx -- "$ANDROID_KEY_ALIAS"; then
+          printf '%s\n' "$aliases"
+          if printf '%s\n' "$aliases" | grep -Fqx -- "$ANDROID_KEY_ALIAS"; then
             echo "Configured ANDROID_KEY_ALIAS is present in this keystore."
           else
             echo "::error::Configured ANDROID_KEY_ALIAS is not present in this keystore."
