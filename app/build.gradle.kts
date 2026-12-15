@@ -12,11 +12,11 @@ android {
     compileSdk = 35
     ndkVersion = pinnedNdkVersion
     defaultConfig {
-        applicationId = "com.iraqipersian.translator"
+        applicationId = "com.iraqipersian.translator.standalone"
         minSdk = 24
         targetSdk = 35
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 3
+        versionCode = 1
         versionName = "0.1.0"
     }
     signingConfigs {
