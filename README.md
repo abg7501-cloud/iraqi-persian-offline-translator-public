@@ -2,7 +2,7 @@
 
 اپلیکیشن اندروید برای کمک به مکالمهٔ روزمره میان فارسی‌زبانان و گویشوران عربی عراقی. برنامه از واژه‌نامهٔ عبارت‌های مشخص استفاده می‌کند و برای متن ناشناخته، در صورت نصب بستهٔ مدل، مسیر آزمایشی NLLB را اجرا می‌کند.
 
-> **وضعیت صادقانه:** پروژه هنوز کامل نیست. APK آزمایشی امضاشده وجود دارد و اجرای فنی NLLB روی Android Emulator ثبت شده است؛ اما کیفیت ترجمهٔ آزاد عراقی تأیید انسانی نشده، آزمون گوشی واقعی و حالت پرواز انجام نشده و آخرین اجرای CI روی commit مستندات با شکست زیرساختیِ بدون لاگ متوقف شده است.
+> **وضعیت صادقانه:** ساخت Debug APK و هر ۹ آزمون Instrumentation روی Android Emulator در Run شمارهٔ 63 موفق شده‌اند. امضای Release هنوز تنظیم نشده، کیفیت ترجمهٔ آزاد عراقی تأیید انسانی نشده و آزمون گوشی واقعی و حالت پرواز نیز باقی مانده‌اند.
 
 ## امکانات فعلی برنامه
 
@@ -66,11 +66,11 @@
 
 آخرین APK ساخته‌شده در مخزن عمومی:
 
-- [دانلود مستقیم app-debug.apk](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-debug-f4069dd9de0705a6b6258af91626e5e952e288e2/app-debug.apk)
-- [صفحهٔ انتشار عمومی](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/tag/android-debug-f4069dd9de0705a6b6258af91626e5e952e288e2)
-- [گزارش ساخت موفق در GitHub Actions](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49211499453)
+- [دانلود مستقیم app-debug.apk](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-debug-10ea99887f98797c94d8011d4b658075b5248b3c/app-debug.apk)
+- [صفحهٔ انتشار عمومی](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/tag/android-debug-10ea99887f98797c94d8011d4b658075b5248b3c)
+- [گزارش ساخت و آزمون موفق در GitHub Actions](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49498570014)
 
-این فایل APK از نوع **Debug و بدون امضای انتشار (Release signing)** است؛ اندازهٔ ثبت‌شدهٔ آن 190,591,167 بایت است. ساخت و آزمون‌های Unit در CI موفق بوده‌اند، اما آزمون‌های Instrumentation و بررسی اجرای مدل در این اجرای عمومی انجام نشده‌اند. بنابراین این موفقیت را نباید تأیید کامل برنامه روی گوشی واقعی یا تأیید کیفیت ترجمه دانست.
+این فایل APK از نوع **Debug و بدون امضای انتشار (Release signing)** است. در Run شمارهٔ 63، ساخت Debug و هر ۹ آزمون Instrumentation روی شبیه‌ساز Android API 35 موفق شدند. این نتیجه تأیید نصب و کارکرد روی همهٔ گوشی‌های واقعی یا کیفیت ترجمه نیست.
 
 برای ساخت APK امضاشدهٔ انتشار، باید چهار GitHub Actions Secret با مقادیر واقعی یک Keystore معتبر تنظیم شوند: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` و `ANDROID_KEY_PASSWORD`. نام این Secretها به‌تنهایی کافی نیست. فایل Keystore و رمزهای آن را در مخزن، کد، Issue یا گفت‌وگو منتشر نکنید و نسخهٔ پشتیبان امن از Keystore نگه دارید؛ از دست‌دادن کلید می‌تواند به‌روزرسانی نصب‌های قبلی را مختل کند.
 
