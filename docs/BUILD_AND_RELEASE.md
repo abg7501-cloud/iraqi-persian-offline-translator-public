@@ -1,6 +1,6 @@
 # راهنمای ساخت، آزمون و انتشار Android
 
-آخرین بازبینی: 2026-12-13
+آخرین بازبینی: 2026-12-15
 
 ## ابزارهای لازم
 
@@ -50,9 +50,34 @@ Jobها:
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
 
-یک keystore امن بسازید و نسخهٔ پشتیبان آن را خارج از مخزن نگهداری کنید. هرگز فایل keystore، رمز یا کلید خصوصی را commit نکنید. Base64 فقط قالب انتقال فایل است و رمزگذاری محسوب نمی‌شود.
+### آماده‌سازی کلید انتشار روی رایانهٔ خودت
 
-در GitHub به **Settings → Secrets and variables → Actions** بروید و secretها را اضافه کنید. Pull Requestها عمداً فقط Debug APK بدون امضای release می‌سازند. اگر secretها کامل نباشند، workflow به مسیر Debug برمی‌گردد و release پایدار منتشر نمی‌کند.
+کلید امضا باید متعلق به صاحب پروژه باشد و فقط روی رایانهٔ خودت ساخته شود. فایل را داخل مخزن یا پوشهٔ همگام‌سازی عمومی قرار نده. نمونهٔ زیر برای ساخت یک keystore با نام `translator-release.jks` است؛ رمزها را در ترمینال وارد کن و در چت نفرست:
+
+```bash
+keytool -genkeypair -v -keystore translator-release.jks -alias translator -keyalg RSA -keysize 2048 -validity 10000
+```
+
+مقادیر alias، رمز keystore و رمز کلید را یادداشت و در جای امن نگهداری کن. از فایل JKS یک نسخهٔ پشتیبان آفلاین و امن تهیه کن. گم‌شدن کلید می‌تواند انتشار به‌روزرسانی سازگار برای نصب‌های قبلی را ناممکن کند.
+
+برای ساخت مقدار Base64:
+
+- Linux: `base64 -w 0 translator-release.jks`
+- macOS: `base64 < translator-release.jks | tr -d '\\n'`
+- PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes('translator-release.jks'))`
+
+خروجی Base64 را فقط مستقیم در GitHub Secret با نام `ANDROID_KEYSTORE_BASE64` وارد کن؛ در فایل، Issue، چت یا commit قرار نده. Base64 رمزگذاری نیست و فایل keystore همچنان باید محرمانه بماند.
+
+در مخزن عمومی به **Settings → Secrets and variables → Actions → New repository secret** برو و این چهار Secret را جداگانه اضافه کن:
+
+| نام Secret | مقدار |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | خروجی Base64 فایل JKS |
+| `ANDROID_KEYSTORE_PASSWORD` | رمز keystore |
+| `ANDROID_KEY_ALIAS` | alias، مثلاً `translator` |
+| `ANDROID_KEY_PASSWORD` | رمز کلید |
+
+مقادیر باید دقیقاً با کلیدی که ساخته‌ای مطابقت داشته باشند. Pull Requestها عمداً فقط Debug APK بدون امضای release می‌سازند. اگر حتی یکی از Secretها خالی یا نادرست باشد، workflow نسخهٔ signed تولید نمی‌کند. پس از افزودن هر چهار Secret، از زبانهٔ **Actions** اجرای workflow را با **Run workflow** آغاز کن یا یک تغییر مرتبط را به شاخهٔ `main` بفرست.
 
 کلید امضا را برای همهٔ نسخه‌های بعدی ثابت نگه دارید؛ Android برای به‌روزرسانی درجا به package ID و گواهی امضای یکسان نیاز دارد. تغییر کلید باعث می‌شود نصب قبلی به‌صورت مستقیم قابل به‌روزرسانی نباشد.
 
@@ -91,3 +116,8 @@ Run `49151639198` روی commit `6d572b3e...` در job `build`، حتی پس ا�
 NLLB در APK/AAB جاسازی نشده است. فایل‌ها از revision ثابت‌شدهٔ upstream جداگانه دریافت می‌شوند و کاربر آن‌ها را در برنامه وارد می‌کند. مجوز اعلام‌شدهٔ مدل `CC-BY-NC-4.0` استفادهٔ تجاری را منع می‌کند. برای انتشار تجاری باید مدل جایگزین با مجوز مناسب انتخاب و ارزیابی شود.
 
 **پروژه هنوز کامل نیست.** سبزشدن build و امضای APK به‌تنهایی کیفیت ترجمه یا عملکرد روی گوشی واقعی را تأیید نمی‌کند.
+
+
+## وضعیت تأییدشدهٔ فعلی (2026-12-15)
+
+Run [49498570014](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49498570014) موفق شد: job ساخت Debug APK و job آزمون Android Instrumentation هر دو سبز شدند و هر ۹ تست Instrumentation قبول شدند. چون چهار Secret امضای Release هنوز تنظیم نشده‌اند، مرحلهٔ امضای پایدار و انتشار `app-release.apk` در این اجرا عمداً رد شد. پس از تنظیم Secretها، اجرای جدید لازم است تا APK/AAB امضاشده ساخته و گواهی و checksum آن‌ها بررسی شود.
