@@ -86,32 +86,54 @@ class MainActivityTranslationFlowTest {
 
     @Test
     fun unknownTextDoesNotPretendToHaveAReviewedPhrasebookTranslation() {
-        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            scenario.onActivity { activity ->
-                activity.getSharedPreferences("translator_saved_items", 0)
-                    .edit().remove("history").apply()
-                // This test covers the phrasebook-only fallback. A model package
-                // left by another instrumentation test would route unknown text
-                // into NLLB instead, making the expected fallback message invalid.
-                val modelDirectoryMethod = MainActivity::class.java
-                    .getDeclaredMethod("nllbCandidateDirectory").apply { isAccessible = true }
-                (modelDirectoryMethod.invoke(activity) as java.io.File).deleteRecursively()
-                editor(activity, "top").setText("عبارت کاملاً ناشناخته")
-                invoke(activity, "translateFrom", true)
+        // Temporarily move, rather than delete, the model staged by CI. The
+        // NLLB runtime instrumentation test runs later in the same process suite.
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val modelDirectory = java.io.File(
+            java.io.File(context.filesDir, "model-candidates"),
+            NllbCandidatePackage.PACKAGE_ID
+        )
+        val backupDirectory = java.io.File(
+            modelDirectory.parentFile,
+            "${NllbCandidatePackage.PACKAGE_ID}.phrasebook-test-backup"
+        )
+        val hadModel = modelDirectory.exists()
+        if (hadModel) {
+            backupDirectory.deleteRecursively()
+            check(modelDirectory.renameTo(backupDirectory)) {
+                "Could not isolate staged NLLB package for phrasebook-only test"
             }
+        }
 
-            awaitUiResult(
-                scenario,
-                { it == OfflinePhrasebook.UNKNOWN_TRANSLATION_MESSAGE }
-            ) { activity ->
-                assertEquals("", editor(activity, "bottom").text.toString())
-                assertEquals(
-                    OfflinePhrasebook.UNKNOWN_TRANSLATION_MESSAGE,
-                    textView(activity, "resultBubble").text.toString()
-                )
-                val history = activity.getSharedPreferences("translator_saved_items", 0)
-                    .getString("history", "[]")
-                assertEquals("[]", history)
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                scenario.onActivity { activity ->
+                    activity.getSharedPreferences("translator_saved_items", 0)
+                        .edit().remove("history").apply()
+                    editor(activity, "top").setText("عبارت کاملاً ناشناخته")
+                    invoke(activity, "translateFrom", true)
+                }
+
+                awaitUiResult(
+                    scenario,
+                    { it == OfflinePhrasebook.UNKNOWN_TRANSLATION_MESSAGE }
+                ) { activity ->
+                    assertEquals("", editor(activity, "bottom").text.toString())
+                    assertEquals(
+                        OfflinePhrasebook.UNKNOWN_TRANSLATION_MESSAGE,
+                        textView(activity, "resultBubble").text.toString()
+                    )
+                    val history = activity.getSharedPreferences("translator_saved_items", 0)
+                        .getString("history", "[]")
+                    assertEquals("[]", history)
+                }
+            }
+        } finally {
+            if (hadModel) {
+                modelDirectory.deleteRecursively()
+                check(backupDirectory.renameTo(modelDirectory)) {
+                    "Could not restore staged NLLB package after phrasebook-only test"
+                }
             }
         }
     }
