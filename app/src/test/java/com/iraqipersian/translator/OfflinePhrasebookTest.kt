@@ -495,4 +495,33 @@ class OfflinePhrasebookTest {
         assertEquals("نظيف", OfflinePhrasebook.translate("تمیز", false))
     }
 
+
+    @Test
+    fun coversExpandedIraqiColloquialGreetingsAndResponses() {
+        assertEquals("چه خبر؟", OfflinePhrasebook.translate("شكو ماكو", true))
+        assertEquals("چیزی نیست", OfflinePhrasebook.translate("ماكو شي", true))
+        assertEquals("دستت درد نکنه", OfflinePhrasebook.translate("عاشت ايدك", true))
+        assertEquals("زنده باشی", OfflinePhrasebook.translate("الله يسلمك", true))
+        assertEquals("تدلل", OfflinePhrasebook.translate("چشم", false))
+        assertEquals("كل الهلا", OfflinePhrasebook.translate("خیلی خوش آمدی", false))
+    }
+
+    @Test
+    fun coversExpandedIraqiEverydayRequestsAndResponses() {
+        assertEquals("چی می‌خوای؟", OfflinePhrasebook.translate("شنو تريد", true))
+        assertEquals("نمی‌تونم", OfflinePhrasebook.translate("ما أگدر", true))
+        assertEquals("دارم صحبت می‌کنم", OfflinePhrasebook.translate("دا أحچي", true))
+        assertEquals("هسه أجي", OfflinePhrasebook.translate("الان میام", false))
+        assertEquals("يلا نمشي", OfflinePhrasebook.translate("بیا بریم", false))
+        assertEquals("دير بالك", OfflinePhrasebook.translate("مواظب باش", false))
+    }
+
+    @Test
+    fun coversColloquialShoppingAndFoodRequests() {
+        assertEquals("آب می‌خوام", OfflinePhrasebook.translate("أريد مي", true))
+        assertEquals("صورتحساب لطفاً", OfflinePhrasebook.translate("الحساب لو سمحت", true))
+        assertEquals("خیلی گرونه", OfflinePhrasebook.translate("غالي هواية", true))
+        assertEquals("أريد أكل", OfflinePhrasebook.translate("غذا می‌خوام", false))
+    }
+
 }
