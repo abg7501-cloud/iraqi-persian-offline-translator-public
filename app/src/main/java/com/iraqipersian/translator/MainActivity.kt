@@ -1130,7 +1130,10 @@ class MainActivity : Activity() {
             toast("صدای آفلاین دقیق برای $languageName روی دستگاه نصب نیست؛ اینترنت استفاده نمی‌شود.")
             return
         }
-        engine.voice = voice
+        if (engine.setVoice(voice) != TextToSpeech.SUCCESS) {
+            toast("صدای آفلاین انتخاب‌شده فعال نشد.")
+            return
+        }
         val result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "offline-$localeTag")
         if (result == TextToSpeech.ERROR) toast("پخش گفتار شروع نشد.")
     }
