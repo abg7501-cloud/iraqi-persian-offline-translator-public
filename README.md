@@ -2,7 +2,7 @@
 
 اپلیکیشن اندروید برای کمک به مکالمهٔ روزمره میان فارسی‌زبانان و گویشوران عربی عراقی. برنامه از واژه‌نامهٔ عبارت‌های مشخص استفاده می‌کند و برای متن ناشناخته، در صورت نصب بستهٔ مدل، مسیر آزمایشی NLLB را اجرا می‌کند.
 
-> **وضعیت صادقانه:** ساخت Debug APK و هر ۹ آزمون Instrumentation روی Android Emulator در Run شمارهٔ 63 موفق شده‌اند. امضای Release هنوز تنظیم نشده، کیفیت ترجمهٔ آزاد عراقی تأیید انسانی نشده و آزمون گوشی واقعی و حالت پرواز نیز باقی مانده‌اند.
+> **وضعیت صادقانه:** در Run شمارهٔ 70 ساخت APK نسخهٔ Release، امضای APK و AAB، بررسی checksum و آزمون‌های CI موفق شدند. کیفیت ترجمهٔ آزاد عراقی هنوز تأیید انسانی نشده و آزمون روی گوشی واقعی و حالت پرواز باقی است.
 
 ## امکانات فعلی برنامه
 
@@ -13,11 +13,12 @@
 - کپی متن، اشتراک‌گذاری متن هر کادر یا هر دو کادر و پاک‌کردن متن.
 - حفظ متن و وضعیت صفحه هنگام بازسازی Activity.
 - هشدار دائمی در رابط کاربری که خروجی NLLB آزمایشی است و طبیعی‌بودن لهجهٔ عراقی آن تأیید نشده است.
+- پخش متن با صدای نصب‌شدهٔ خود Android، فقط اگر صدای آفلاین دقیق برای همان منطقه (عربی عراق یا فارسی ایران) روی دستگاه موجود باشد؛ برنامه صدای شبکه‌ای را انتخاب نمی‌کند.
 
 ### امکاناتی که در این نسخه وجود ندارند
 
 - تشخیص گفتار (Speech-to-Text) فعال نیست.
-- پخش گفتار (Text-to-Speech) فعال نیست؛ گزینهٔ پخش فقط پیام غیرفعال‌بودن نشان می‌دهد.
+- پخش گفتار به صدای نصب‌شدهٔ Android وابسته است؛ وجود صدای آفلاین دقیق `ar-IQ` یا `fa-IR` روی همهٔ دستگاه‌ها تضمین نمی‌شود. اگر صدای مناسب موجود نباشد، برنامه پیام می‌دهد و به اینترنت متصل نمی‌شود.
 - برنامه سرویس ترجمهٔ ابری یا دانلود خودکار مدل ندارد.
 - مدل NLLB داخل APK نیست و باید جداگانه توسط کاربر وارد شود.
 
@@ -66,13 +67,14 @@
 
 آخرین APK ساخته‌شده در مخزن عمومی:
 
-- [دانلود مستقیم app-debug.apk](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-debug-10ea99887f98797c94d8011d4b658075b5248b3c/app-debug.apk)
-- [صفحهٔ انتشار عمومی](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/tag/android-debug-10ea99887f98797c94d8011d4b658075b5248b3c)
-- [گزارش ساخت و آزمون موفق در GitHub Actions](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49498570014)
+- [دانلود مستقیم app-release.apk امضاشده](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-a139590303f2b93caa24bb9217c1d62673fb7100/app-release.apk)
+- [صفحهٔ انتشار عمومی](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/tag/android-a139590303f2b93caa24bb9217c1d62673fb7100)
+- [گزارش ساخت و آزمون موفق در GitHub Actions، Run شمارهٔ 70](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49597357715)
+- [فایل checksum برای بررسی سلامت دانلود](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-a139590303f2b93caa24bb9217c1d62673fb7100/SHA256SUMS)
 
-این فایل APK از نوع **Debug و بدون امضای انتشار (Release signing)** است. در Run شمارهٔ 63، ساخت Debug و هر ۹ آزمون Instrumentation روی شبیه‌ساز Android API 35 موفق شدند. این نتیجه تأیید نصب و کارکرد روی همهٔ گوشی‌های واقعی یا کیفیت ترجمه نیست.
+این فایل APK از نوع **Release امضاشده** است. در Run شمارهٔ 70، ساخت APK و AAB، بررسی امضاها و تولید checksum موفق شدند. تست‌های Android و smoke testهای مدل نیز در همان اجرا موفق شدند. این نتیجه، کیفیت ترجمهٔ آزاد یا سازگاری روی همهٔ گوشی‌های واقعی را تأیید نمی‌کند.
 
-برای ساخت APK امضاشدهٔ انتشار، باید چهار GitHub Actions Secret با مقادیر واقعی یک Keystore معتبر تنظیم شوند: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` و `ANDROID_KEY_PASSWORD`. نام این Secretها به‌تنهایی کافی نیست. فایل Keystore و رمزهای آن را در مخزن، کد، Issue یا گفت‌وگو منتشر نکنید و نسخهٔ پشتیبان امن از Keystore نگه دارید؛ از دست‌دادن کلید می‌تواند به‌روزرسانی نصب‌های قبلی را مختل کند.
+کلید امضای انتشار را در مخزن، کد، Issue یا گفت‌وگو منتشر نکنید و نسخهٔ پشتیبان امن از Keystore نگه دارید؛ از دست‌دادن کلید می‌تواند به‌روزرسانی نصب‌های قبلی را مختل کند.
 
 ## ساخت و آزمون توسعه‌دهندگان
 
@@ -87,7 +89,7 @@ gradle testDebugUnitTest assembleDebug
 ## وضعیت آزمون‌ها
 
 - Unit tests: در CI موفق ثبت شده‌اند.
-- Android Instrumentation: هر ۹ تست روی Emulator API 35 در Run [49498570014](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49498570014) موفق شدند.
+- Android Instrumentation: تست‌های Android در Run [49597357715](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49597357715) موفق شدند.
 - NLLB Android inference: اجرای فنی در هر دو جهت روی Emulator ثبت شده است؛ این تست کیفیت را نمی‌سنجد.
 - کیفیت واقعی: **تأیید نشده**؛ نمونه‌های خام مدل خطای معنا و خروجی عربی معیار داشته‌اند.
 - آزمون حالت پرواز، نصب روی گوشی فیزیکی و ارزیابی انسانی کیفیت ترجمه هنوز انجام‌نشده/تأییدنشده‌اند.

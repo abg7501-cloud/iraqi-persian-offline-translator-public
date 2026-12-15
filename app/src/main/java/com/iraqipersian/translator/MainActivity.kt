@@ -14,6 +14,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.speech.tts.TextToSpeech
 import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.InputMethodManager
@@ -37,6 +38,9 @@ class MainActivity : Activity() {
     private val translationEngine: OfflineTranslationEngine = PhrasebookTranslationEngine
     private val translationInProgress = AtomicBoolean(false)
     private val nllbRuntimeLock = Any()
+    private var textToSpeech: TextToSpeech? = null
+    private var textToSpeechReady = false
+    private var pendingSpeech: Pair<String, String>? = null
     @Volatile private var nllbTranslator: NllbOnnxTranslator? = null
     private val teal = Color.rgb(0, 91, 88)
     private val gold = Color.rgb(218, 169, 65)
@@ -345,7 +349,7 @@ class MainActivity : Activity() {
 
     private fun showMenu() {
         val options = arrayOf("ویرایش متن عراقی و ترجمه", "ویرایش متن فارسی و ترجمه",
-            "پخش متن عراقی (غیرفعال)", "پخش متن فارسی (غیرفعال)", "کپی متن عراقی", "کپی متن فارسی",
+            "پخش متن عراقی (در صورت وجود صدای آفلاین)", "پخش متن فارسی (در صورت وجود صدای آفلاین)", "کپی متن عراقی", "کپی متن فارسی",
             "اشتراک‌گذاری هر دو متن", "افزودن به علاقه‌مندی‌ها", "علاقه‌مندی‌ها", "پاک کردن هر دو متن", "وضعیت موتور ترجمهٔ آفلاین")
         AlertDialog.Builder(this).setItems(options) { _, which ->
             when (which) {
@@ -1075,7 +1079,63 @@ class MainActivity : Activity() {
 
     /** System TTS may download or stream voices; offline playback is not certified. */
     private fun speak(text: String, isIraqi: Boolean) {
-        toast("پخش گفتار فعلاً غیرفعال است؛ صدای آفلاین این دو زبان روی دستگاه تأیید نشده است.")
+        if (text.isBlank()) {
+            toast("متنی برای پخش وجود ندارد.")
+            return
+        }
+        val localeTag = if (isIraqi) "ar-IQ" else "fa-IR"
+        val current = textToSpeech
+        if (current == null) {
+            pendingSpeech = text to localeTag
+            textToSpeech = runCatching {
+                TextToSpeech(this) { status ->
+                    if (isDestroyed) {
+                        textToSpeech?.shutdown()
+                        textToSpeech = null
+                        return@TextToSpeech
+                    }
+                    if (status != TextToSpeech.SUCCESS) {
+                        pendingSpeech = null
+                        toast("موتور گفتار دستگاه آماده نشد.")
+                    } else {
+                        textToSpeechReady = true
+                        val pending = pendingSpeech
+                        pendingSpeech = null
+                        if (pending != null) speakWithOfflineVoice(pending.first, pending.second)
+                    }
+                }
+            }.getOrElse {
+                pendingSpeech = null
+                toast("موتور گفتار آفلاین در دستگاه در دسترس نیست.")
+                null
+            }
+            if (textToSpeech != null) toast("در حال بررسی صدای آفلاین دستگاه…")
+            return
+        }
+        if (!textToSpeechReady) {
+            pendingSpeech = text to localeTag
+            toast("موتور گفتار هنوز آماده نشده است.")
+            return
+        }
+        speakWithOfflineVoice(text, localeTag)
+    }
+
+    private fun speakWithOfflineVoice(text: String, localeTag: String) {
+        val engine = textToSpeech ?: return
+        val voice = engine.voices
+            ?.filter { !it.isNetworkConnectionRequired }
+            ?.firstOrNull { SpeechLocaleSupport.containsExactLocale(localeTag, listOf(it.locale.toLanguageTag())) }
+        if (voice == null) {
+            val languageName = if (localeTag == "ar-IQ") "عربی عراقی" else "فارسی"
+            toast("صدای آفلاین دقیق برای $languageName روی دستگاه نصب نیست؛ اینترنت استفاده نمی‌شود.")
+            return
+        }
+        if (engine.setVoice(voice) != TextToSpeech.SUCCESS) {
+            toast("صدای آفلاین انتخاب‌شده فعال نشد.")
+            return
+        }
+        val result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "offline-$localeTag")
+        if (result == TextToSpeech.ERROR) toast("پخش گفتار شروع نشد.")
     }
 
     private fun copy(text: String) {
@@ -1147,6 +1207,11 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         modelDiscoveryCancelled?.set(true)
         modelImportCancelled?.set(true)
+        pendingSpeech = null
+        textToSpeech?.stop()
+        textToSpeech?.shutdown()
+        textToSpeech = null
+        textToSpeechReady = false
         // Do not close native ONNX sessions while a background translation may
         // still be using them. Its completion callback releases them if this
         // Activity has already been destroyed.
