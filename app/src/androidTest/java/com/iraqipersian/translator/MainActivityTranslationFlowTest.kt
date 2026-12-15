@@ -90,6 +90,12 @@ class MainActivityTranslationFlowTest {
             scenario.onActivity { activity ->
                 activity.getSharedPreferences("translator_saved_items", 0)
                     .edit().remove("history").apply()
+                // This test covers the phrasebook-only fallback. A model package
+                // left by another instrumentation test would route unknown text
+                // into NLLB instead, making the expected fallback message invalid.
+                val modelDirectoryMethod = MainActivity::class.java
+                    .getDeclaredMethod("nllbCandidateDirectory").apply { isAccessible = true }
+                (modelDirectoryMethod.invoke(activity) as java.io.File).deleteRecursively()
                 editor(activity, "top").setText("عبارت کاملاً ناشناخته")
                 invoke(activity, "translateFrom", true)
             }
