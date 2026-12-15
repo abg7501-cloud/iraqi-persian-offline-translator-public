@@ -9,6 +9,7 @@ on:
       - 'gradlew'
       - '*.gradle*'
       - '.github/workflows/android.yml'
+      - '.github/scripts/**'
   workflow_dispatch:
 
 permissions:
