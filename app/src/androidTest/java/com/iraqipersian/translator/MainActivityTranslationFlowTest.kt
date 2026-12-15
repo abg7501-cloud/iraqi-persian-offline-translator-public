@@ -87,7 +87,8 @@ class MainActivityTranslationFlowTest {
     @Test
     fun unknownTextDoesNotPretendToHaveAReviewedPhrasebookTranslation() {
         // Temporarily move, rather than delete, the model staged by CI. The
-        // NLLB runtime instrumentation test runs later in the same process suite.
+        // NLLB runtime instrumentation test runs later in the same process suite;
+        // the finally block below restores the exact staged package.
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val modelDirectory = java.io.File(
             java.io.File(context.filesDir, "model-candidates"),
