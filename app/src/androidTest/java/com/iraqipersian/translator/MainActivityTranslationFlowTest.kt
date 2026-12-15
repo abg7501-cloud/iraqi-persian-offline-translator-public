@@ -54,6 +54,21 @@ class MainActivityTranslationFlowTest {
     }
 
     @Test
+    fun translatesFormalPersianGreetingThroughReviewedIraqiPhrasebook() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                editor(activity, "bottom").setText("حال شما چطوره؟")
+                invoke(activity, "translateFrom", false)
+            }
+
+            awaitUiResult(scenario, { it == "شلونك؟" }) { activity ->
+                assertEquals("شلونك؟", editor(activity, "top").text.toString())
+                assertEquals("شلونك؟", textView(activity, "resultBubble").text.toString())
+            }
+        }
+    }
+
+    @Test
     fun swapsLanguageDirectionAndTranslatesFromTheNewTopField() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
