@@ -17,6 +17,7 @@ permissions:
   contents: read
 
 # Keep validation focused on the newest source tree. In particular, a stuck
+# Phrasebook fallback instrumentation explicitly isolates any locally staged NLLB model.
 # emulator inference run must not block all later build and model-smoke checks.
 concurrency:
   group: android-apk-${{ github.workflow }}-${{ github.ref }}
