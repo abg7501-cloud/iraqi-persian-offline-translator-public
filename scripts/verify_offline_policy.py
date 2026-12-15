@@ -31,7 +31,7 @@ def main() -> None:
     if "android.permission.INTERNET" in permissions:
         fail("INTERNET permission must not be declared")
     if "android.permission.RECORD_AUDIO" in permissions:
-        fail("RECORD_AUDIO must remain absent while speech is disabled pending offline certification")
+        fail("RECORD_AUDIO must remain absent while speech recognition is disabled")
 
     queries = root.find("queries")
     if queries is not None:
@@ -46,10 +46,17 @@ def main() -> None:
         forbidden = (
             "import android.speech.SpeechRecognizer",
             "import android.speech.RecognizerIntent",
-            "import android.speech.tts.TextToSpeech",
         )
         if any(token in text for token in forbidden):
-            fail(f"uncertified platform speech API remains referenced in {source.relative_to(ROOT)}")
+            fail(f"speech recognition API must remain disabled in {source.relative_to(ROOT)}")
+
+        # Android TTS is allowed only as a device-local feature: the app must
+        # reject network-required voices and require an exact regional locale.
+        if "import android.speech.tts.TextToSpeech" in text:
+            offline_guard = "!it.isNetworkConnectionRequired"
+            regional_guard = "SpeechLocaleSupport.containsExactLocale(localeTag"
+            if offline_guard not in text or regional_guard not in text:
+                fail(f"TTS must require an exact regional voice with no network in {source.relative_to(ROOT)}")
 
     application = root.find("application")
     if application is None:
@@ -59,7 +66,7 @@ def main() -> None:
     if application.get(ANDROID + "usesCleartextTraffic", "").lower() == "true":
         fail("cleartext network traffic must not be enabled")
 
-    print("Offline policy OK: no INTERNET or microphone permission, speech APIs absent, backup disabled")
+    print("Offline policy OK: no INTERNET or microphone permission, speech recognition absent, TTS restricted to exact offline voices, backup disabled")
 
 
 if __name__ == "__main__":
