@@ -17,6 +17,7 @@ import java.nio.LongBuffer
  * directly, avoiding a 256k-wide logits tensor. The UI selects this runtime
  * after the imported package passes its pinned size and SHA-256 verification.
  * Device performance and translation quality still require separate validation.
+ * The pinned Android-emulator smoke test exercises the installed package in both directions.
  */
 internal class NllbOnnxTranslator private constructor(
     private val environment: OrtEnvironment,
