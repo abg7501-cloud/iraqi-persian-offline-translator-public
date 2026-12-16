@@ -38,7 +38,9 @@ Java_com_iraqipersian_translator_WhisperNative_transcribe(
     params.translate = false;
     params.no_context = true;
     params.single_segment = false;
-    params.n_threads = 4;
+    params.n_threads = 2;
+    params.max_tokens = 128;
+    params.temperature_inc = 0.0f;
     params.language = lang;
 
     const int status = whisper_full(ctx, params, samples.data(), count);
