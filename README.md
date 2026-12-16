@@ -2,7 +2,7 @@
 
 اپلیکیشن اندروید برای کمک به مکالمهٔ روزمره میان فارسی‌زبانان و گویشوران عربی عراقی. برنامه از واژه‌نامهٔ عبارت‌های مشخص استفاده می‌کند و برای متن ناشناخته، در صورت نصب بستهٔ مدل، مسیر آزمایشی NLLB را اجرا می‌کند.
 
-> **وضعیت صادقانه:** در Run شمارهٔ 70 ساخت APK نسخهٔ Release، امضای APK و AAB، بررسی checksum و آزمون‌های CI موفق شدند. کیفیت ترجمهٔ آزاد عراقی هنوز تأیید انسانی نشده و آزمون روی گوشی واقعی و حالت پرواز باقی است.
+> **وضعیت صادقانه (2026-12-16):** آخرین اجرای CI روی commit `f538ef33c8f6d014011db75a2d221d306048bfc2` موفق شد: Unit Tests و ساخت Release، بررسی امضای APK/AAB و انتشار APK انجام شدند؛ ۹ تست Android Instrumentation روی Emulator API 35 نیز با صفر شکست/خطا/ردشدن موفق شدند. کیفیت ترجمهٔ آزاد عراقی، پخش واقعی TTS روی گوشی فیزیکی و آزمون حالت پرواز هنوز تأیید نشده‌اند.
 
 ## امکانات فعلی برنامه
 
@@ -66,16 +66,16 @@
 
 ## دریافت APK آزمایشی (مخزن عمومی)
 
-آخرین APK ساخته‌شده در مخزن عمومی:
+آخرین APK ساخته‌شده و امضاشده در مخزن عمومی:
 
-- [دانلود مستقیم app-release.apk امضاشده](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-a139590303f2b93caa24bb9217c1d62673fb7100/app-release.apk)
-- [صفحهٔ انتشار عمومی](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/tag/android-a139590303f2b93caa24bb9217c1d62673fb7100)
-- [گزارش ساخت و آزمون موفق در GitHub Actions، Run شمارهٔ 73 (نسخهٔ جدید با پخش گفتار آفلاین)](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49599517770)
-- [فایل checksum برای بررسی سلامت دانلود](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-a139590303f2b93caa24bb9217c1d62673fb7100/SHA256SUMS)
+- [دانلود مستقیم app-release.apk](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-f538ef33c8f6d014011db75a2d221d306048bfc2/app-release.apk)
+- [صفحهٔ انتشار عمومی](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/tag/android-f538ef33c8f6d014011db75a2d221d306048bfc2)
+- [اجرای CI و آزمون‌ها، Run 49704165583](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49704165583)
+- [فایل SHA256SUMS](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-f538ef33c8f6d014011db75a2d221d306048bfc2/SHA256SUMS)
+- حجم APK: 190,034,406 بایت.
+- SHA-256 خود APK: `3281e627a37e8b0424c4fb6df6dadc472d64fc975eb10ed0043babab983b513a`.
 
-این فایل APK از نوع **Release امضاشده** است. در Run شمارهٔ 70، ساخت APK و AAB، بررسی امضاها و تولید checksum موفق شدند. تست‌های Android و smoke testهای مدل نیز در همان اجرا موفق شدند. این نتیجه، کیفیت ترجمهٔ آزاد یا سازگاری روی همهٔ گوشی‌های واقعی را تأیید نمی‌کند.
-
-کلید امضای انتشار را در مخزن، کد، Issue یا گفت‌وگو منتشر نکنید و نسخهٔ پشتیبان امن از Keystore نگه دارید؛ از دست‌دادن کلید می‌تواند به‌روزرسانی نصب‌های قبلی را مختل کند.
+این APK از نوع Release امضاشده است؛ CI با `apksigner` امضای APK و با `jarsigner` امضای AAB را بررسی کرده است. شناسهٔ برنامه `com.iraqipersian.translator.standalone` است و به‌عنوان برنامه‌ای جداگانه نصب می‌شود. انتشار GitHub از نوع prerelease است؛ این موضوع به معنی تأیید نهایی محصول نیست.
 
 ## ساخت و آزمون توسعه‌دهندگان
 
@@ -89,11 +89,14 @@ gradle testDebugUnitTest assembleDebug
 
 ## وضعیت آزمون‌ها
 
-- Unit tests: در CI موفق ثبت شده‌اند.
-- Android Instrumentation: تست‌های Android در Run [49597357715](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49597357715) موفق شدند.
-- NLLB Android inference: اجرای فنی در هر دو جهت روی Emulator ثبت شده است؛ این تست کیفیت را نمی‌سنجد.
-- کیفیت واقعی: **تأیید نشده**؛ نمونه‌های خام مدل خطای معنا و خروجی عربی معیار داشته‌اند.
-- آزمون حالت پرواز، نصب روی گوشی فیزیکی و ارزیابی انسانی کیفیت ترجمه هنوز انجام‌نشده/تأییدنشده‌اند.
+- Unit Tests: دستور `gradle testDebugUnitTest assembleRelease bundleRelease` در Run 49704165583 موفق شد.
+- اعتبارسنجی manifest مدل: شش فایل با مجموع 658,182,611 بایت بررسی شدند.
+- اعتبارسنجی سیاست آفلاین: موفق؛ مجوز INTERNET و RECORD_AUDIO، تشخیص گفتار و پشتیبان‌گیری غیرفعال‌اند؛ TTS فقط صدای آفلاین را انتخاب می‌کند.
+- اعتبارسنجی مجموعهٔ ارزیابی: ۷ تست اعتبارسنجی داده موفق شدند؛ این تست‌ها کیفیت مدل را ارزیابی نمی‌کنند.
+- Android Instrumentation: ۹ تست روی Emulator API 35 موفق؛ صفر شکست، خطا یا skipped. شامل اجرای مدل و ترجمهٔ فنی در هر دو جهت.
+- TTS: تست‌های واحد انتخاب زبان/صدای آفلاین وجود دارند؛ پخش واقعی صدا، کیفیت تلفظ و سازگاری موتور TTS روی گوشی فیزیکی هنوز آزموده نشده‌اند.
+- کیفیت واقعی ترجمه: **تأیید نشده**؛ نمونه‌های خام مدل خطای معنا و خروجی عربی معیار داشته‌اند.
+- آزمون حالت پرواز و ارزیابی انسانی مستقل هنوز انجام نشده‌اند.
 
 ## اسناد پروژه
 
