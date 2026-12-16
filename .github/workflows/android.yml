@@ -12,6 +12,17 @@ on:
       - '.github/scripts/**'
       - 'scripts/**'
       - 'README.md'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - '*.gradle*'
+      - '.github/workflows/android.yml'
+      - '.github/scripts/**'
+      - 'scripts/**'
+      - 'README.md'
   workflow_dispatch:
 
 permissions:
