@@ -89,11 +89,19 @@ internal class OfflineSpeechController(
                 while (captureState.isCaptureRequested() && !closed && count < samples.size &&
                     System.currentTimeMillis() < deadline
                 ) {
-                    val read = localRecorder.read(shortBuffer, 0, minOf(shortBuffer.size, samples.size - count))
+                    val read = localRecorder.read(
+                        shortBuffer,
+                        0,
+                        minOf(shortBuffer.size, samples.size - count),
+                        AudioRecord.READ_NON_BLOCKING
+                    )
                     if (read > 0) {
                         for (index in 0 until read) samples[count + index] = shortBuffer[index] / 32768.0f
                         count += read
-                    } else if (read < 0) {
+                    } else if (read == 0) {
+                        // Do not block the UI's stop action behind a pending AudioRecord read.
+                        Thread.sleep(10)
+                    } else {
                         if (captureState.isCaptureRequested() && !closed) {
                             throw IllegalStateException("خواندن صدای میکروفون ناموفق بود.")
                         }
