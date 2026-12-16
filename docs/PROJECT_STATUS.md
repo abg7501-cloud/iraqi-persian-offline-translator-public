@@ -16,7 +16,7 @@
 
 ## آخرین انتشار امضاشده
 
-[Run 49795419501](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49795419501)، روی commit ادغام‌شدهٔ `8f43e0c40511f1605228603cee9c65c9943a6dff` موفق شد.
+[Run 49828436031](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49828436031)، روی commit ادغام‌شدهٔ `8f43e0c40511f1605228603cee9c65c9943a6dff` موفق شد.
 
 - مدل Whisper از نظر SHA-256 بررسی شد.
 - بررسی manifest و سیاست آفلاین موفق شد.
@@ -26,9 +26,9 @@
 - انتشار GitHub با وضعیت **Prerelease** منتشر شد.
 
 لینک‌ها:
-- [دانلود APK](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-8f43e0c40511f1605228603cee9c65c9943a6dff/app-release.apk)
-- [صفحهٔ Release](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/tag/android-8f43e0c40511f1605228603cee9c65c9943a6dff)
-- [SHA256SUMS](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-8f43e0c40511f1605228603cee9c65c9943a6dff/SHA256SUMS)
+- [دانلود APK](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-4df21ff30720c719ac528b41456005e4682f0d57/app-release.apk)
+- [صفحهٔ Release](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/tag/android-4df21ff30720c719ac528b41456005e4682f0d57)
+- [SHA256SUMS](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-4df21ff30720c719ac528b41456005e4682f0d57/SHA256SUMS)
 
 ## تشخیص گفتار آفلاین
 
@@ -43,14 +43,14 @@
 
 ## شواهد تست
 
-[Run 49794298645](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49794298645) برای PR #11:
+[Run 49828395153](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49828395153) برای PR #11:
 - ۱۱ تست Android Instrumentation روی Emulator API 35.
 - صفر شکست، صفر خطا و صفر تست ردشده.
 - تست چرخهٔ میکروفون، شروع واقعی AudioRecord، توقف و بازگشت به حالت idle را پوشش می‌دهد.
 - تست جداگانه بارگذاری مدل Whisper از طریق JNI را پوشش می‌دهد.
 - این مجموعه، رونویسی گفتار انسان یا کیفیت تشخیص لهجه را تأیید نمی‌کند.
 
-[Run 49795419501](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49795419501) انتشار main را ساخت و امضا کرد؛ در اجرای push، jobهای instrumentation و smoke به‌صورت شرطی skipped شدند. بنابراین تست ۱۱تایی بالا متعلق به اجرای PR است، نه اجرای push.
+[Run 49828436031](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49828436031) انتشار main را ساخت و امضا کرد؛ در اجرای push، jobهای instrumentation و smoke به‌صورت شرطی skipped شدند. بنابراین تست ۱۱تایی بالا متعلق به اجرای PR است، نه اجرای push.
 
 ## موارد تأییدنشده و دروازهٔ انتشار پایدار
 
