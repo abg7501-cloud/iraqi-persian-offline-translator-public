@@ -1,18 +1,17 @@
 # مترجم آفلاین فارسی ↔ عربی عراقی
 
-> **آخرین وضعیت — 2026-12-16:** Commit `e8ed3c9bf92daa3311b77732183348b783d093b6` در [Run 49715151103](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49715151103) با موفقیت ساخته و آزمایش شد. Unit Tests، بررسی سیاست آفلاین، ساخت Release امضاشده و ۹ تست Android Instrumentation روی Emulator API 35 موفق شدند. APK جدید منتشر شده، اما Release هنوز **Prerelease** است؛ آزمون گوشی واقعی، پخش واقعی TTS و ارزیابی انسانی کیفیت ترجمه هنوز انجام نشده‌اند.
+> **آخرین وضعیت — 2026-12-16:** قابلیت ورود گفتار آفلاین با Whisper در کد اصلی ادغام شده است. PR #11 با ۱۱ تست Android Instrumentation روی Emulator API 35 (صفر شکست، خطا یا تست ردشده) تأیید شد؛ این تست‌ها بارگذاری مدل و چرخهٔ شروع/توقف ضبط را پوشش می‌دهند، نه صحت رونویسی صدای واقعی انسان. آخرین انتشار امضاشده در [Run 49795419501](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49795419501) ساخته و منتشر شد. انتشار GitHub همچنان **Prerelease** است؛ تست روی گوشی فیزیکی و ارزیابی گفتار واقعی فارسی/عراقی انجام نشده‌اند.
 
 ## دانلود APK امضاشده
 
-- [دانلود مستقیم APK](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-e8ed3c9bf92daa3311b77732183348b783d093b6/app-release.apk)
-- [صفحهٔ Release](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/tag/android-e8ed3c9bf92daa3311b77732183348b783d093b6)
-- [SHA256SUMS](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-e8ed3c9bf92daa3311b77732183348b783d093b6/SHA256SUMS)
-- حجم: 190,034,406 بایت
-- SHA-256 APK: `9e56e4d9fcb00f3b9f71df645f8096079cf814e30ba25ce63451685696d8dca2`
+- [دانلود مستقیم APK](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-8f43e0c40511f1605228603cee9c65c9943a6dff/app-release.apk)
+- [صفحهٔ Release](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/tag/android-8f43e0c40511f1605228603cee9c65c9943a6dff)
+- [SHA256SUMS](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-8f43e0c40511f1605228603cee9c65c9943a6dff/SHA256SUMS)
 - شناسهٔ بسته: `com.iraqipersian.translator.standalone`
 - نسخه: `0.1.0`، `versionCode=1`، حداقل Android API 24
 
-امضای APK با `apksigner verify --verbose --print-certs` و امضای AAB با `jarsigner -verify` در CI بررسی و تأیید شده‌اند. SHA-256 بالا digest ثبت‌شده برای فایل APK در GitHub Release است.
+امضای APK با `apksigner verify --verbose --print-certs` و امضای AAB با `jarsigner -verify` در CI بررسی و تأیید شده‌اند. SHA-256 فایل APK در فایل SHA256SUMS انتشار موجود است.
+
 
 ## قابلیت‌ها
 
@@ -30,7 +29,7 @@
 - زبان تشخیص برای ورودی فارسی `fa` و برای ورودی عربی `ar` است. Whisper کد زبان عربی را پشتیبانی می‌کند، اما دقت لهجهٔ محاوره‌ای عراقی هنوز ارزیابی انسانی نشده است.
 - مدل گفتار با حجم تقریبی 77.7 MB داخل APK بسته‌بندی می‌شود؛ حافظهٔ کاری موردنیاز بیشتر از حجم فایل مدل است.
 - برنامه سرویس ترجمهٔ ابری، دانلود خودکار مدل یا دانلود خودکار بستهٔ صوتی ندارد.
-- بررسی سیاست آفلاین CI باید نبود مجوز اینترنت و وجود مجوز میکروفونِ لازم برای قابلیت گفتار را کنترل کند؛ آزمون نهایی این شاخه هنوز در انتظار CI است.
+- بررسی سیاست آفلاین CI در Run 49795419501 موفق شد؛ مجوز اینترنت حذف شده و مجوز میکروفون برای ضبطی که کاربر آغاز می‌کند وجود دارد.
 - TTS به موتور و voiceهای نصب‌شده در Android وابسته است؛ پخش واقعی روی گوشی فیزیکی هنوز آزمایش نشده است.
 
 ## تشخیص گفتار آفلاین
