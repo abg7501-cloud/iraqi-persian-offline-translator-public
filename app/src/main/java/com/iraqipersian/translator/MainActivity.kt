@@ -52,6 +52,8 @@ class MainActivity : Activity() {
     private lateinit var bottom: EditText
     private lateinit var topLabel: TextView
     private lateinit var bottomLabel: TextView
+    private lateinit var topMic: TextView
+    private lateinit var bottomMic: TextView
     private var iraqiAtTop = true
     private var latestResultText = ""
     private var latestSourceText = ""
@@ -129,7 +131,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             rotation = 180f
         }
-        val upperMic = TextView(this).apply {
+        topMic = TextView(this).apply {
             text = "🎙\\nگفتار عراقی"
             contentDescription = "شروع یا پایان تشخیص گفتار آفلاین عربی عراقی"
             isFocusable = true
@@ -140,7 +142,7 @@ class MainActivity : Activity() {
             background = rounded(Color.WHITE, 18)
             setOnClickListener { listen(true) }
         }
-        upperContent.addView(upperMic, LinearLayout.LayoutParams(dp(58), dp(58)).apply {
+        upperContent.addView(topMic, LinearLayout.LayoutParams(dp(58), dp(58)).apply {
             bottomMargin = dp(8)
         })
         upperContent.addView(topLabel, LinearLayout.LayoutParams(-1, dp(30)))
@@ -222,7 +224,7 @@ class MainActivity : Activity() {
             bottomMargin = dp(5)
         })
 
-        val mainMic = TextView(this).apply {
+        bottomMic = TextView(this).apply {
             text = "🎙\\nگفتار فارسی"
             contentDescription = "شروع یا پایان تشخیص گفتار آفلاین فارسی"
             isFocusable = true
@@ -235,7 +237,7 @@ class MainActivity : Activity() {
             }
             setOnClickListener { listen(false) }
         }
-        lower.addView(mainMic, LinearLayout.LayoutParams(dp(108), dp(108)).apply {
+        lower.addView(bottomMic, LinearLayout.LayoutParams(dp(108), dp(108)).apply {
             gravity = Gravity.CENTER
             bottomMargin = dp(12)
         })
@@ -509,6 +511,10 @@ class MainActivity : Activity() {
         bottomLabel.text = if (iraqiAtTop) "فارسی" else "عربی عراقی"
         top.hint = if (iraqiAtTop) "متن عراقی را وارد کنید…" else "متن فارسی را وارد کنید…"
         bottom.hint = if (iraqiAtTop) "متن فارسی را وارد کنید…" else "متن عراقی را وارد کنید…"
+        topMic.text = if (iraqiAtTop) "🎙\\nگفتار عراقی" else "🎙\\nگفتار فارسی"
+        topMic.contentDescription = if (iraqiAtTop) "تشخیص گفتار آفلاین عربی عراقی" else "تشخیص گفتار آفلاین فارسی"
+        bottomMic.text = if (iraqiAtTop) "🎙\\nگفتار فارسی" else "🎙\\nگفتار عراقی"
+        bottomMic.contentDescription = if (iraqiAtTop) "تشخیص گفتار آفلاین فارسی" else "تشخیص گفتار آفلاین عربی عراقی"
     }
 
     private fun translateFrom(sourceTop: Boolean) {
@@ -1102,8 +1108,9 @@ class MainActivity : Activity() {
     }
 
     private fun updateMicState(recording: Boolean) {
-        if (::topLabel.isInitialized) {
-            topLabel.contentDescription = if (recording) "در حال ضبط گفتار" else "عربی عراقی"
+        if (::topMic.isInitialized && ::bottomMic.isInitialized) {
+            topMic.alpha = if (recording) 0.65f else 1f
+            bottomMic.alpha = if (recording) 0.65f else 1f
         }
     }
 
