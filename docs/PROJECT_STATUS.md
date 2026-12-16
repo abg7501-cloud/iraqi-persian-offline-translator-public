@@ -43,7 +43,7 @@
 
 ## شواهد تست
 
-[Run 49828395153](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49828395153) برای PR #13:
+[Run 49828395153](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49828395153) برای PR #12:
 - ۱۱ تست Android Instrumentation روی Emulator API 35.
 - صفر شکست، صفر خطا و صفر تست ردشده.
 - تست چرخهٔ میکروفون، شروع واقعی AudioRecord، توقف و بازگشت به حالت idle را پوشش می‌دهد.
