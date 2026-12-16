@@ -38,28 +38,34 @@ class SpeechLocaleSupportTest {
     }
 
     @Test
-    fun acceptsOnlyExactRegionalVoicesThatDoNotRequireNetwork() {
-        assertTrue(
-            SpeechLocaleSupport.containsExactOfflineVoice(
-                "ar-IQ",
-                listOf(
-                    SpeechVoiceDescriptor("ar", false),
-                    SpeechVoiceDescriptor("ar-SA", false),
-                    SpeechVoiceDescriptor("ar-IQ", true),
-                    SpeechVoiceDescriptor("ar-IQ", false)
-                )
-            )
-        )
+    fun acceptsSameLanguageOfflineFallbackWhenExactRegionIsMissing() {
+        assertTrue(SpeechLocaleSupport.isCompatibleLanguage("ar-IQ", "ar-SA"))
+        assertTrue(SpeechLocaleSupport.isCompatibleLanguage("ar-IQ", "ar"))
+        assertTrue(SpeechLocaleSupport.isCompatibleLanguage("fa-IR", "fa"))
     }
 
     @Test
-    fun rejectsGenericRegionalMismatchAndNetworkOnlyVoices() {
-        assertFalse(
-            SpeechLocaleSupport.containsExactOfflineVoice(
+    fun rejectsDifferentLanguagesAsFallback() {
+        assertFalse(SpeechLocaleSupport.isCompatibleLanguage("ar-IQ", "fa-IR"))
+        assertFalse(SpeechLocaleSupport.isCompatibleLanguage("fa-IR", "en-US"))
+    }
+
+    @Test
+    fun acceptsOnlyOfflineVoicesInRequestedLanguage() {
+        assertTrue(
+            SpeechLocaleSupport.containsCompatibleOfflineVoice(
                 "ar-IQ",
                 listOf(
-                    SpeechVoiceDescriptor("ar", false),
                     SpeechVoiceDescriptor("ar-SA", false),
+                    SpeechVoiceDescriptor("ar-IQ", true)
+                )
+            )
+        )
+        assertFalse(
+            SpeechLocaleSupport.containsCompatibleOfflineVoice(
+                "ar-IQ",
+                listOf(
+                    SpeechVoiceDescriptor("fa-IR", false),
                     SpeechVoiceDescriptor("ar-IQ", true)
                 )
             )
