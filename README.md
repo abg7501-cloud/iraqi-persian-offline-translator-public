@@ -1,12 +1,12 @@
 # مترجم آفلاین فارسی ↔ عربی عراقی
 
-> **آخرین وضعیت — 2026-12-16:** قابلیت ورود گفتار آفلاین با Whisper در کد اصلی ادغام شده است. PR #11 با ۱۱ تست Android Instrumentation روی Emulator API 35 (صفر شکست، خطا یا تست ردشده) تأیید شد؛ این تست‌ها بارگذاری مدل و چرخهٔ شروع/توقف ضبط را پوشش می‌دهند، نه صحت رونویسی صدای واقعی انسان. آخرین انتشار امضاشده در [Run 49795419501](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49795419501) ساخته و منتشر شد. انتشار GitHub همچنان **Prerelease** است؛ تست روی گوشی فیزیکی و ارزیابی گفتار واقعی فارسی/عراقی انجام نشده‌اند.
+> **آخرین وضعیت — 2026-12-16:** قابلیت ورود گفتار آفلاین با Whisper در کد اصلی ادغام شده است. PR #12 با ۱۱ تست Android Instrumentation روی Emulator API 35 (صفر شکست، خطا یا تست ردشده) تأیید شد؛ این تست‌ها بارگذاری مدل و چرخهٔ شروع/توقف ضبط را پوشش می‌دهند، نه صحت رونویسی صدای واقعی انسان. آخرین انتشار امضاشده در [Run 49828436031](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49828436031) ساخته و منتشر شد. انتشار GitHub همچنان **Prerelease** است؛ تست روی گوشی فیزیکی و ارزیابی گفتار واقعی فارسی/عراقی انجام نشده‌اند.
 
 ## دانلود APK امضاشده
 
-- [دانلود مستقیم APK](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-8f43e0c40511f1605228603cee9c65c9943a6dff/app-release.apk)
-- [صفحهٔ Release](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/tag/android-8f43e0c40511f1605228603cee9c65c9943a6dff)
-- [SHA256SUMS](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-8f43e0c40511f1605228603cee9c65c9943a6dff/SHA256SUMS)
+- [دانلود مستقیم APK](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-4df21ff30720c719ac528b41456005e4682f0d57/app-release.apk)
+- [صفحهٔ Release](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/tag/android-4df21ff30720c719ac528b41456005e4682f0d57)
+- [SHA256SUMS](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-4df21ff30720c719ac528b41456005e4682f0d57/SHA256SUMS)
 - شناسهٔ بسته: `com.iraqipersian.translator.standalone`
 - نسخه: `0.1.0`، `versionCode=1`، حداقل Android API 24
 
@@ -29,7 +29,7 @@
 - زبان تشخیص برای ورودی فارسی `fa` و برای ورودی عربی `ar` است. Whisper کد زبان عربی را پشتیبانی می‌کند، اما دقت لهجهٔ محاوره‌ای عراقی هنوز ارزیابی انسانی نشده است.
 - مدل گفتار با حجم تقریبی 77.7 MB داخل APK بسته‌بندی می‌شود؛ حافظهٔ کاری موردنیاز بیشتر از حجم فایل مدل است.
 - برنامه سرویس ترجمهٔ ابری، دانلود خودکار مدل یا دانلود خودکار بستهٔ صوتی ندارد.
-- بررسی سیاست آفلاین CI در Run 49795419501 موفق شد؛ مجوز اینترنت حذف شده و مجوز میکروفون برای ضبطی که کاربر آغاز می‌کند وجود دارد.
+- بررسی سیاست آفلاین CI در Run 49828436031 موفق شد؛ مجوز اینترنت حذف شده و مجوز میکروفون برای ضبطی که کاربر آغاز می‌کند وجود دارد.
 - TTS به موتور و voiceهای نصب‌شده در Android وابسته است؛ پخش واقعی روی گوشی فیزیکی هنوز آزمایش نشده است.
 
 ## تشخیص گفتار آفلاین
@@ -50,14 +50,12 @@
 
 اجرای فنی مدل در Emulator در هر دو جهت ثبت شده، اما کیفیت معنا و طبیعی‌بودن لهجهٔ عراقی با ارزیابی انسانی مستقل تأیید نشده است.
 
-## نتایج Run 49715151103
+## نتایج آزمون نهایی
 
-- Unit Tests و `testDebugUnitTest assembleRelease bundleRelease`: موفق.
-- چهار تست جدید انتخاب صدای TTS: موفق؛ اولویت locale دقیق، fallback آفلاین همان زبان، رد صدای آنلاین و رد زبان نامرتبط.
-- بررسی manifest مدل و سیاست آفلاین: موفق.
-- Android Instrumentation روی Emulator API 35: ۹ تست، صفر شکست، صفر خطا و صفر skipped.
-- امضای APK/AAB و انتشار GitHub: موفق.
-- jobهای مستقل `nllb-android-smoke`, `nllb-model-smoke`, `model-smoke` و `tokenizer-vectors` در این اجرا skipped شدند.
+- [Run 49828395153](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49828395153)، مربوط به PR #12 روی همان کد برنامه: ۱۱ تست Android Instrumentation روی Emulator API 35؛ صفر شکست، صفر خطا و صفر تست ردشده.
+- آزمون NLLB بستهٔ پین‌شده را بارگذاری و inference را در هر دو جهت روی Emulator اجرا کرد؛ خروجی غیرخالی را بررسی کرد، نه کیفیت معنایی یا طبیعی‌بودن لهجه.
+- آزمون گفتار، مدل Whisper را از JNI بارگذاری کرد و شروع/توقف واقعی AudioRecord را بررسی کرد؛ صدای انسان برای سنجش رونویسی استفاده نشد.
+- [Run 49828436031](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49828436031) روی main: بررسی مدل Whisper، سیاست آفلاین، اعتبارسنجی فایل ارزیابی، Unit Tests، ساخت APK/AAB، امضای هر دو خروجی و انتشار SHA256SUMS همگی موفق شدند. jobهای Instrumentation و NLLB smoke در اجرای push به‌صورت شرطی skipped بودند؛ تست‌های Emulator متعلق به اجرای PR بالا هستند.
 
 ## نصب
 
