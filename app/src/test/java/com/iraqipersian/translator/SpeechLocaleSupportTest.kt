@@ -71,4 +71,43 @@ class SpeechLocaleSupportTest {
             )
         )
     }
+    @Test
+    fun prefersExactRegionalOfflineVoiceOverEarlierFallbackVoices() {
+        val voices = listOf(
+            SpeechVoiceDescriptor("ar-SA", false),
+            SpeechVoiceDescriptor("ar-IQ", false),
+            SpeechVoiceDescriptor("ar", false)
+        )
+        assertTrue(SpeechLocaleSupport.selectOfflineVoiceIndex("ar-IQ", voices) == 1)
+    }
+
+    @Test
+    fun fallsBackOnlyToSameLanguageOfflineVoice() {
+        val voices = listOf(
+            SpeechVoiceDescriptor("fa-IR", false),
+            SpeechVoiceDescriptor("ar-SA", false),
+            SpeechVoiceDescriptor("en-US", false)
+        )
+        assertTrue(SpeechLocaleSupport.selectOfflineVoiceIndex("ar-IQ", voices) == 1)
+    }
+
+    @Test
+    fun rejectsNetworkExactVoiceAndUnrelatedOfflineVoices() {
+        val voices = listOf(
+            SpeechVoiceDescriptor("ar-IQ", true),
+            SpeechVoiceDescriptor("fa-IR", false),
+            SpeechVoiceDescriptor("en-US", false)
+        )
+        assertTrue(SpeechLocaleSupport.selectOfflineVoiceIndex("ar-IQ", voices) == null)
+    }
+
+    @Test
+    fun prefersOfflineFallbackOverNetworkExactVoice() {
+        val voices = listOf(
+            SpeechVoiceDescriptor("ar-IQ", true),
+            SpeechVoiceDescriptor("ar-SA", false)
+        )
+        assertTrue(SpeechLocaleSupport.selectOfflineVoiceIndex("ar-IQ", voices) == 1)
+    }
+
 }

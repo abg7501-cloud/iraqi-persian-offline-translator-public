@@ -53,3 +53,14 @@
 7. تأیید مجوز مدل و امضای پایدار release پیش از توزیع نهایی.
 
 **پروژه هنوز کامل نیست.**
+
+
+## به‌روزرسانی شواهد — 2026-12-16
+
+- Run [49704165583](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49704165583) روی commit `f538ef33c8f6d014011db75a2d221d306048bfc2` با موفقیت کامل شد.
+- ۹ تست Instrumentation روی Emulator API 35 موفق شدند؛ صفر شکست، خطا و skipped.
+- ساخت Release و بررسی امضای APK/AAB موفق بود و APK امضاشده در [Release جدید](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/tag/android-f538ef33c8f6d014011db75a2d221d306048bfc2) منتشر شد.
+- jobهای مستقل tokenizer-vectors، nllb-android-smoke، model-smoke و nllb-model-smoke در این اجرا skipped شدند.
+- تست‌های واحد TTS منطق انتخاب صدای آفلاین را پوشش می‌دهند؛ اما خود Android TextToSpeech روی دستگاه واقعی، شنیدن خروجی، تلفظ و کیفیت صدای ar-IQ/fa-IR را نمی‌سنجند.
+- اجرای موفق Emulator، تست گوشی فیزیکی یا حالت پرواز را جایگزین نمی‌کند.
+- کیفیت ترجمهٔ آزاد NLLB همچنان تأیید نشده و ارزیابی انسانی مستقل لازم است.

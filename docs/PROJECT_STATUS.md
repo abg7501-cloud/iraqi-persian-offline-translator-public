@@ -85,3 +85,20 @@ README، قابلیت‌های آفلاین، محدودیت‌ها، راهنم
 7. بررسی نهایی مجوز و انتساب مدل و حفظ کلید امضای پایدار.
 
 **پروژه هنوز کامل نیست.**
+
+
+## به‌روزرسانی وضعیت — 2026-12-16 (جایگزین گزارش‌های CI قدیمی بالا)
+
+آخرین commit بررسی‌شده: `f538ef33c8f6d014011db75a2d221d306048bfc2` روی شاخهٔ `main`.
+
+- Run [49704165583](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49704165583) کامل شد.
+- Job ساخت موفق: `gradle testDebugUnitTest assembleRelease bundleRelease`، اعتبارسنجی manifest، آزمون سیاست آفلاین، ۷ تست اعتبارسنجی داده، امضای APK/AAB و انتشار Release.
+- Job Android Instrumentation موفق: ۹ تست روی Emulator API 35، صفر شکست، صفر خطا، صفر skipped. تست‌ها شامل اجرای Activity، نبود مجوز اینترنت/میکروفون، Phrasebook، جابه‌جایی جهت و اجرای NLLB در هر دو جهت هستند.
+- چهار job جداگانهٔ `tokenizer-vectors`, `nllb-android-smoke`, `model-smoke`, `nllb-model-smoke` در این اجرا skipped شدند؛ بنابراین نباید آن‌ها را موفق گزارش کرد.
+- آخرین Release: [APK امضاشده](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/tag/android-f538ef33c8f6d014011db75a2d221d306048bfc2). حجم 190,034,406 بایت؛ SHA-256 APK: `3281e627a37e8b0424c4fb6df6dadc472d64fc975eb10ed0043babab983b513a`.
+- شناسهٔ بستهٔ مستقل: `com.iraqipersian.translator.standalone`.
+- TTS اکنون در کد، صدای آفلاین دقیق منطقه‌ای را ترجیح می‌دهد و در نبود آن فقط به صدای آفلاین همان زبان fallback می‌کند. تست‌های واحد منطق انتخاب صدا وجود دارند؛ صدای واقعی و خروجی صوتی روی گوشی فیزیکی تست نشده‌اند.
+- کیفیت ترجمهٔ آزاد عراقی هنوز NOT CERTIFIED است؛ آزمون فنی مدل روی شبیه‌ساز کیفیت انسانی را ثابت نمی‌کند.
+- گوشی فیزیکی، حالت پرواز، عملکرد/حافظه روی دستگاه‌های مختلف و ارزیابی انسانی مستقل هنوز دروازه‌های تحویل هستند.
+
+این گزارش جدید، ارجاع‌های تاریخی Run 70/73 و وضعیت‌های قدیمی «TTS غیرفعال» یا «CI جاری شکست خورده» را برای وضعیت فعلی supersede می‌کند.

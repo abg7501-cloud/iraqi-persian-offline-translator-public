@@ -50,13 +50,20 @@ def main() -> None:
         if any(token in text for token in forbidden):
             fail(f"speech recognition API must remain disabled in {source.relative_to(ROOT)}")
 
-        # Android TTS is allowed only as a device-local feature: the app must
-        # reject network-required voices and require an exact regional locale.
+        # Android TTS is allowed only as a device-local feature. The Activity
+        # must delegate to the tested selector; the selector must exclude
+        # network-required voices and prefer exact regional matches before
+        # same-language offline fallback.
         if "import android.speech.tts.TextToSpeech" in text:
-            offline_guard = "!it.isNetworkConnectionRequired"
-            regional_guard = "SpeechLocaleSupport.containsExactLocale(localeTag"
-            if offline_guard not in text or regional_guard not in text:
-                fail(f"TTS must require an exact regional voice with no network in {source.relative_to(ROOT)}")
+            selector_guard = "SpeechLocaleSupport.selectOfflineVoiceIndex("
+            helper = ROOT / "app/src/main/java/com/iraqipersian/translator/SpeechLocaleSupport.kt"
+            helper_text = helper.read_text(encoding="utf-8")
+            offline_guard = "!it.value.requiresNetwork"
+            regional_guard = "containsExactLocale(requestedTag"
+            if selector_guard not in text:
+                fail(f"TTS must use the tested offline voice selector in {source.relative_to(ROOT)}")
+            if offline_guard not in helper_text or regional_guard not in helper_text:
+                fail("TTS voice selector must reject network-required voices and prefer exact regional locales")
 
     application = root.find("application")
     if application is None:

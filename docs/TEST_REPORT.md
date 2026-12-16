@@ -67,3 +67,28 @@ APK آزمایشی متصل به commit موفق:
 6. اجرای همهٔ jobهای CI روی commit جاری و ثبت لاگ‌های قابل بررسی.
 
 **پروژه هنوز کامل نیست.**
+
+
+## نتایج تازه — 2026-12-16
+
+[Run 49704165583](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49704165583)، commit `f538ef33c8f6d014011db75a2d221d306048bfc2`:
+
+### Job ساخت
+- `gradle testDebugUnitTest assembleRelease bundleRelease`: موفق.
+- بررسی manifest مدل: ۶ فایل، 658,182,611 بایت؛ موفق.
+- `scripts/verify_offline_policy.py`: موفق؛ نبود مجوز INTERNET/RECORD_AUDIO، نبود Speech Recognition و محدودیت TTS به صدای آفلاین تأیید شد.
+- تست validator مجموعهٔ ارزیابی: ۷ تست موفق؛ این‌ها تست کیفیت ترجمه نیستند.
+- `apksigner verify` برای APK و `jarsigner -verify` برای AAB موفق؛ SHA-256 تولید شد.
+- Release امضاشده منتشر شد: [صفحهٔ Release](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/tag/android-f538ef33c8f6d014011db75a2d221d306048bfc2).
+- APK: 190,034,406 بایت؛ SHA-256: `3281e627a37e8b0424c4fb6df6dadc472d64fc975eb10ed0043babab983b513a`.
+
+### Android Instrumentation
+- Emulator API 35؛ ۹ تست شروع و تکمیل شدند.
+- نتیجه: صفر skipped، صفر failed، صفر errors.
+- پوشش: بازسازی Activity، نمایش هشدار آزمایشی NLLB، نبود مجوز اینترنت/میکروفون، رفتار ورودی ناشناخته، Phrasebook، ترجمهٔ دوطرفه، تغییر جهت و بارگذاری مدل پین‌شده و اجرای ترجمه در هر دو جهت به‌صورت آفلاین.
+
+### مواردی که این اجرا ثابت نکرد
+- چهار job مجزای tokenizer-vectors، nllb-android-smoke، model-smoke و nllb-model-smoke skipped شدند.
+- تست‌های واحد TTS فقط منطق انتخاب locale و رد صدای نیازمند شبکه را پوشش می‌دهند؛ پخش واقعی TextToSpeech روی گوشی فیزیکی در این اجرا آزمایش نشده است.
+- ترجمهٔ NLLB از نظر فنی اجرا شده، اما کیفیت معنا و طبیعی‌بودن لهجهٔ عراقی تأیید انسانی نشده است.
+- نصب روی گوشی واقعی و آزمون حالت پرواز هنوز شواهد ندارند.
