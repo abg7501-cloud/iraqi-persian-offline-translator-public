@@ -30,7 +30,7 @@ internal class OfflineSpeechController(
     private val main = Handler(Looper.getMainLooper())
     private val native = WhisperNative()
     private val busy = AtomicBoolean(false)
-    private val recording = AtomicBoolean(false)
+    private val captureState = OfflineSpeechCaptureState()
     @Volatile private var recorder: AudioRecord? = null
     @Volatile private var worker: Thread? = null
     @Volatile private var modelContext: Long = 0L
@@ -38,11 +38,14 @@ internal class OfflineSpeechController(
 
     val isBusy: Boolean get() = busy.get()
     val isModelLoaded: Boolean get() = modelContext != 0L
-    val isRecording: Boolean get() = recording.get()
+    val isRecording: Boolean get() = captureState.isRecording()
 
     fun start(forTop: Boolean, isIraqi: Boolean) {
         if (closed || !busy.compareAndSet(false, true)) return
-        recording.set(false)
+        if (!captureState.requestStart()) {
+            busy.set(false)
+            return
+        }
         main.post { onRecordingChanged(false) }
         val thread = Thread {
             var localRecorder: AudioRecord? = null
@@ -53,7 +56,7 @@ internal class OfflineSpeechController(
                     modelContext = native.loadModel(model.absolutePath)
                     check(modelContext != 0L) { "بارگذاری مدل تشخیص گفتار ناموفق بود." }
                 }
-                if (!recording.get() || closed) return@Thread
+                if (!captureState.isCaptureRequested() || closed) return@Thread
 
                 val minBytes = AudioRecord.getMinBufferSize(
                     SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT
@@ -69,14 +72,20 @@ internal class OfflineSpeechController(
                 check(localRecorder.state == AudioRecord.STATE_INITIALIZED) { "میکروفون آماده نشد." }
                 recorder = localRecorder
                 localRecorder.startRecording()
-                recording.set(true)
+                if (!captureState.markRecordingStarted()) {
+                    runCatching { localRecorder.stop() }
+                    localRecorder.release()
+                    localRecorder = null
+                    recorder = null
+                    return@Thread
+                }
                 main.post { if (!closed) onRecordingChanged(true) }
 
                 val samples = FloatArray(SAMPLE_RATE * MAX_SECONDS)
                 val shortBuffer = ShortArray(2048)
                 var count = 0
                 val deadline = System.currentTimeMillis() + MAX_SECONDS * 1000L
-                while (recording.get() && !closed && count < samples.size &&
+                while (captureState.isCaptureRequested() && !closed && count < samples.size &&
                     System.currentTimeMillis() < deadline
                 ) {
                     val read = localRecorder.read(shortBuffer, 0, minOf(shortBuffer.size, samples.size - count))
@@ -84,13 +93,13 @@ internal class OfflineSpeechController(
                         for (index in 0 until read) samples[count + index] = shortBuffer[index] / 32768.0f
                         count += read
                     } else if (read < 0) {
-                        if (recording.get() && !closed) {
+                        if (captureState.isCaptureRequested() && !closed) {
                             throw IllegalStateException("خواندن صدای میکروفون ناموفق بود.")
                         }
                         break
                     }
                 }
-                recording.set(false)
+                captureState.cancel()
                 runCatching { localRecorder.stop() }
                 localRecorder.release()
                 localRecorder = null
@@ -109,7 +118,7 @@ internal class OfflineSpeechController(
             } catch (error: Exception) {
                 main.post { if (!closed) onError(error.message ?: "تشخیص گفتار ناموفق بود.") }
             } finally {
-                recording.set(false)
+                captureState.cancel()
                 runCatching { localRecorder?.stop() }
                 runCatching { localRecorder?.release() }
                 recorder = null
@@ -123,7 +132,7 @@ internal class OfflineSpeechController(
     }
 
     fun stop() {
-        recording.set(false)
+        captureState.cancel()
         runCatching { recorder?.stop() }
     }
 
