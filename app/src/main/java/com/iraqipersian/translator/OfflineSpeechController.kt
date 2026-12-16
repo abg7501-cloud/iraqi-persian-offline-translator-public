@@ -41,8 +41,8 @@ internal class OfflineSpeechController(
 
     fun start(forTop: Boolean, isIraqi: Boolean) {
         if (closed || !busy.compareAndSet(false, true)) return
-        recording.set(true)
-        main.post { onRecordingChanged(true) }
+        recording.set(false)
+        main.post { onRecordingChanged(false) }
         val thread = Thread {
             var localRecorder: AudioRecord? = null
             try {
@@ -68,6 +68,8 @@ internal class OfflineSpeechController(
                 check(localRecorder.state == AudioRecord.STATE_INITIALIZED) { "میکروفون آماده نشد." }
                 recorder = localRecorder
                 localRecorder.startRecording()
+                recording.set(true)
+                main.post { if (!closed) onRecordingChanged(true) }
 
                 val samples = FloatArray(SAMPLE_RATE * MAX_SECONDS)
                 val shortBuffer = ShortArray(2048)
