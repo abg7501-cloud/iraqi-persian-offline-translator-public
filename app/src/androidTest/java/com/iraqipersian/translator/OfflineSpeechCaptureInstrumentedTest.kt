@@ -9,6 +9,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
 @RunWith(AndroidJUnit4::class)
@@ -26,6 +27,7 @@ class OfflineSpeechCaptureInstrumentedTest {
         val operationFinished = CountDownLatch(1)
         val recordingStopped = CountDownLatch(1)
         val errorMessage = AtomicReference<String?>(null)
+        val sawRecordingStart = AtomicBoolean(false)
         val controller = OfflineSpeechController(
             context = context,
             onResult = { _, _ -> operationFinished.countDown() },
@@ -34,7 +36,12 @@ class OfflineSpeechCaptureInstrumentedTest {
                 operationFinished.countDown()
             },
             onRecordingChanged = { recording ->
-                if (recording) recordingStarted.countDown() else recordingStopped.countDown()
+                if (recording) {
+                    sawRecordingStart.set(true)
+                    recordingStarted.countDown()
+                } else if (sawRecordingStart.get()) {
+                    recordingStopped.countDown()
+                }
             }
         )
 
