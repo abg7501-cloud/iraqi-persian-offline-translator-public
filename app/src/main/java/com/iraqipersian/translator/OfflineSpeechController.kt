@@ -81,7 +81,10 @@ internal class OfflineSpeechController(
                         for (index in 0 until read) samples[count + index] = shortBuffer[index] / 32768.0f
                         count += read
                     } else if (read < 0) {
-                        throw IllegalStateException("خواندن صدای میکروفون ناموفق بود.")
+                        if (recording.get() && !closed) {
+                            throw IllegalStateException("خواندن صدای میکروفون ناموفق بود.")
+                        }
+                        break
                     }
                 }
                 recording.set(false)
