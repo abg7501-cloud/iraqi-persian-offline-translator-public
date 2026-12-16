@@ -30,8 +30,8 @@ def main() -> None:
     }
     if "android.permission.INTERNET" in permissions:
         fail("INTERNET permission must not be declared")
-    if "android.permission.RECORD_AUDIO" in permissions:
-        fail("RECORD_AUDIO must remain absent while speech recognition is disabled")
+    if "android.permission.RECORD_AUDIO" not in permissions:
+        fail("RECORD_AUDIO is required for explicit user-initiated offline speech capture")
 
     queries = root.find("queries")
     if queries is not None:
@@ -73,7 +73,9 @@ def main() -> None:
     if application.get(ANDROID + "usesCleartextTraffic", "").lower() == "true":
         fail("cleartext network traffic must not be enabled")
 
-    print("Offline policy OK: no INTERNET or microphone permission, speech recognition absent, TTS restricted to exact offline voices, backup disabled")
+    if not any("WhisperNative" in source.read_text(encoding="utf-8") for source in activity_sources):
+        fail("offline Whisper native recognizer is missing")
+    print("Offline policy OK: no INTERNET permission, microphone permission is explicit, offline Whisper is wired, TTS restricted to offline voices, backup disabled")
 
 
 if __name__ == "__main__":

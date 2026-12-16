@@ -1,6 +1,7 @@
 package com.iraqipersian.translator
 
 import android.app.Activity
+import android.Manifest
 import android.app.ActivityManager
 import android.app.AlertDialog
 import android.content.ClipData
@@ -37,6 +38,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 class MainActivity : Activity() {
     private val translationEngine: OfflineTranslationEngine = PhrasebookTranslationEngine
     private val translationInProgress = AtomicBoolean(false)
+    private lateinit var offlineSpeech: OfflineSpeechController
+    private var pendingSpeechTop: Boolean? = null
     private val nllbRuntimeLock = Any()
     private var textToSpeech: TextToSpeech? = null
     private var textToSpeechReady = false
@@ -49,6 +52,8 @@ class MainActivity : Activity() {
     private lateinit var bottom: EditText
     private lateinit var topLabel: TextView
     private lateinit var bottomLabel: TextView
+    private lateinit var topMic: TextView
+    private lateinit var bottomMic: TextView
     private var iraqiAtTop = true
     private var latestResultText = ""
     private var latestSourceText = ""
@@ -63,6 +68,7 @@ class MainActivity : Activity() {
     private val savedPrefs by lazy { getSharedPreferences("translator_saved_items", Context.MODE_PRIVATE) }
 
     companion object {
+        private const val SPEECH_PERMISSION_REQUEST = 4130
         private const val STATE_TOP = "translator_state_top"
         private const val STATE_BOTTOM = "translator_state_bottom"
         private const val STATE_IRAQI_AT_TOP = "translator_state_iraqi_at_top"
@@ -79,6 +85,16 @@ class MainActivity : Activity() {
             window.decorView.systemUiVisibility = window.decorView.systemUiVisibility or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         }
         createUi()
+        offlineSpeech = OfflineSpeechController(
+            this,
+            onResult = { forTop, transcript ->
+                (if (forTop) top else bottom).setText(transcript)
+                clearLatestResult()
+                toast("گفتار به متن تبدیل شد.")
+            },
+            onError = { message -> toast(message) },
+            onRecordingChanged = { recording -> updateMicState(recording) }
+        )
         if (savedInstanceState != null) {
             top.setText(savedInstanceState.getString(STATE_TOP, ""))
             bottom.setText(savedInstanceState.getString(STATE_BOTTOM, ""))
@@ -115,18 +131,18 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             rotation = 180f
         }
-        val upperMic = TextView(this).apply {
-            text = "گفتار\nغیرفعال"
-            contentDescription = "تشخیص گفتار در این نسخه ارائه نشده است"
-            isFocusable = false
-            isClickable = false
+        topMic = TextView(this).apply {
+            text = "🎙\\nگفتار عراقی"
+            contentDescription = "شروع یا پایان تشخیص گفتار آفلاین عربی عراقی"
+            isFocusable = true
+            isClickable = true
             textSize = 11f
             gravity = Gravity.CENTER
-            setTextColor(Color.rgb(105, 105, 105))
+            setTextColor(teal)
             background = rounded(Color.WHITE, 18)
-            alpha = 0.65f
+            setOnClickListener { listen(true) }
         }
-        upperContent.addView(upperMic, LinearLayout.LayoutParams(dp(58), dp(58)).apply {
+        upperContent.addView(topMic, LinearLayout.LayoutParams(dp(58), dp(58)).apply {
             bottomMargin = dp(8)
         })
         upperContent.addView(topLabel, LinearLayout.LayoutParams(-1, dp(30)))
@@ -208,20 +224,20 @@ class MainActivity : Activity() {
             bottomMargin = dp(5)
         })
 
-        val mainMic = TextView(this).apply {
-            text = "گفتار\nغیرفعال"
-            contentDescription = "تشخیص گفتار در این نسخه ارائه نشده است"
-            isFocusable = false
-            isClickable = false
+        bottomMic = TextView(this).apply {
+            text = "🎙\\nگفتار فارسی"
+            contentDescription = "شروع یا پایان تشخیص گفتار آفلاین فارسی"
+            isFocusable = true
+            isClickable = true
             textSize = 14f
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
-            background = circle(Color.rgb(125, 145, 143)).also {
+            background = circle(teal).also {
                 it.setStroke(dp(15), Color.rgb(235, 239, 238))
             }
-            alpha = 0.72f
+            setOnClickListener { listen(false) }
         }
-        lower.addView(mainMic, LinearLayout.LayoutParams(dp(108), dp(108)).apply {
+        lower.addView(bottomMic, LinearLayout.LayoutParams(dp(108), dp(108)).apply {
             gravity = Gravity.CENTER
             bottomMargin = dp(12)
         })
@@ -251,7 +267,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }
         val navItems = listOf(
-            Triple("▰", "گفتار (غیرفعال)", 4),
+            Triple("🎙", "گفتار", 4),
             Triple("文", "ترجمه", 3),
             Triple("▣", "علاقه‌مندی", 1),
             Triple("☰", "بیشتر", 0)
@@ -260,16 +276,16 @@ class MainActivity : Activity() {
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                isClickable = action != 4
-                isFocusable = action != 4
-                alpha = if (action == 4) 0.45f else 1f
+                isClickable = true
+                isFocusable = true
+                alpha = 1f
                 setPadding(dp(2), dp(3), dp(2), dp(2))
                 setOnClickListener {
                     when (action) {
                         0 -> showMenu()
                         1 -> showSavedDialog(true)
                         3 -> openTextEditor(true)
-                        4 -> Unit
+                        4 -> listen(false)
                     }
                 }
             }
@@ -495,6 +511,10 @@ class MainActivity : Activity() {
         bottomLabel.text = if (iraqiAtTop) "فارسی" else "عربی عراقی"
         top.hint = if (iraqiAtTop) "متن عراقی را وارد کنید…" else "متن فارسی را وارد کنید…"
         bottom.hint = if (iraqiAtTop) "متن فارسی را وارد کنید…" else "متن عراقی را وارد کنید…"
+        topMic.text = if (iraqiAtTop) "🎙\\nگفتار عراقی" else "🎙\\nگفتار فارسی"
+        topMic.contentDescription = if (iraqiAtTop) "تشخیص گفتار آفلاین عربی عراقی" else "تشخیص گفتار آفلاین فارسی"
+        bottomMic.text = if (iraqiAtTop) "🎙\\nگفتار فارسی" else "🎙\\nگفتار عراقی"
+        bottomMic.contentDescription = if (iraqiAtTop) "تشخیص گفتار آفلاین فارسی" else "تشخیص گفتار آفلاین عربی عراقی"
     }
 
     private fun translateFrom(sourceTop: Boolean) {
@@ -1068,13 +1088,47 @@ class MainActivity : Activity() {
         return found
     }
 
-    /**
-     * Speech input is deliberately disabled until a bundled, independently
-     * verified offline recognizer supports both fa-IR and ar-IQ on-device.
-     * Android's generic SpeechRecognizer may silently rely on a network service.
-     */
     private fun listen(forTop: Boolean) {
-        toast("تشخیص گفتار فعلاً غیرفعال است؛ پشتیبانی کاملاً آفلاین فارسی و عراقی هنوز تأیید نشده است.")
+        if (offlineSpeech.isBusy) {
+            if (offlineSpeech.isRecording) {
+                offlineSpeech.stop()
+                toast("ضبط متوقف شد؛ در حال تبدیل گفتار به متن آفلاین…")
+            } else {
+                toast("تشخیص گفتار قبلی هنوز در حال انجام است.")
+            }
+            return
+        }
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            pendingSpeechTop = forTop
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), SPEECH_PERMISSION_REQUEST)
+            return
+        }
+        val isIraqi = if (forTop) iraqiAtTop else !iraqiAtTop
+        val modelNeedsLoading = !offlineSpeech.isModelLoaded
+        offlineSpeech.start(forTop, isIraqi)
+        if (modelNeedsLoading) toast("مدل گفتار آفلاین در حال آماده‌شدن است؛ بعد از فعال‌شدن میکروفون صحبت کن.")
+    }
+
+    private fun updateMicState(recording: Boolean) {
+        if (::topMic.isInitialized && ::bottomMic.isInitialized) {
+            topMic.alpha = if (recording) 0.65f else 1f
+            bottomMic.alpha = if (recording) 0.65f else 1f
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == SPEECH_PERMISSION_REQUEST) {
+            val target = pendingSpeechTop
+            pendingSpeechTop = null
+            if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED && target != null) {
+                listen(target)
+            } else {
+                toast("برای استفاده از میکروفون باید مجوز ضبط صدا را بدهی؛ صدا فقط روی همین گوشی پردازش می‌شود.")
+            }
+        }
     }
 
     /** System TTS may download or stream voices; offline playback is not certified. */
@@ -1220,6 +1274,7 @@ class MainActivity : Activity() {
         modelDiscoveryCancelled?.set(true)
         modelImportCancelled?.set(true)
         pendingSpeech = null
+        if (::offlineSpeech.isInitialized) offlineSpeech.close()
         textToSpeech?.stop()
         textToSpeech?.shutdown()
         textToSpeech = null

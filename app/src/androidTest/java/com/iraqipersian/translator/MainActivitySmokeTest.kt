@@ -40,7 +40,7 @@ class MainActivitySmokeTest {
 
     @Suppress("DEPRECATION")
     @Test
-    fun appDoesNotRequestNetworkOrMicrophonePermissions() {
+    fun appRequestsMicrophoneButNeverNetworkPermission() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 val info = activity.packageManager.getPackageInfo(
@@ -49,7 +49,7 @@ class MainActivitySmokeTest {
                 )
                 val permissions = info.requestedPermissions.orEmpty().toSet()
                 assertFalse("INTERNET permission must remain absent", permissions.contains("android.permission.INTERNET"))
-                assertFalse("RECORD_AUDIO permission must remain absent", permissions.contains("android.permission.RECORD_AUDIO"))
+                assertTrue("RECORD_AUDIO is required for explicit user-initiated offline speech capture", permissions.contains("android.permission.RECORD_AUDIO"))
             }
         }
     }

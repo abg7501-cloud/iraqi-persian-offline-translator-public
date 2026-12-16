@@ -1,0 +1,64 @@
+#include <jni.h>
+#include <string>
+#include <vector>
+#include "whisper.h"
+
+extern "C" JNIEXPORT jlong JNICALL
+Java_com_iraqipersian_translator_WhisperNative_loadModel(
+        JNIEnv *env, jobject, jstring model_path) {
+    const char *path = env->GetStringUTFChars(model_path, nullptr);
+    if (path == nullptr) return 0;
+    whisper_context *ctx = whisper_init_from_file(path);
+    env->ReleaseStringUTFChars(model_path, path);
+    return reinterpret_cast<jlong>(ctx);
+}
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_iraqipersian_translator_WhisperNative_transcribe(
+        JNIEnv *env, jobject, jlong handle, jfloatArray audio, jstring language) {
+    auto *ctx = reinterpret_cast<whisper_context *>(handle);
+    if (ctx == nullptr || audio == nullptr || language == nullptr) {
+        return env->NewStringUTF("");
+    }
+
+    const jsize count = env->GetArrayLength(audio);
+    if (count <= 0) return env->NewStringUTF("");
+
+    std::vector<float> samples(static_cast<size_t>(count));
+    env->GetFloatArrayRegion(audio, 0, count, samples.data());
+    if (env->ExceptionCheck()) return env->NewStringUTF("");
+
+    const char *lang = env->GetStringUTFChars(language, nullptr);
+    if (lang == nullptr) return env->NewStringUTF("");
+
+    whisper_full_params params = whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
+    params.print_realtime = false;
+    params.print_progress = false;
+    params.print_timestamps = false;
+    params.translate = false;
+    params.no_context = true;
+    params.single_segment = false;
+    params.n_threads = 2;
+    params.max_tokens = 128;
+    params.temperature_inc = 0.0f;
+    params.language = lang;
+
+    const int status = whisper_full(ctx, params, samples.data(), count);
+    env->ReleaseStringUTFChars(language, lang);
+    if (status != 0) return env->NewStringUTF("");
+
+    std::string transcript;
+    const int segments = whisper_full_n_segments(ctx);
+    for (int i = 0; i < segments; ++i) {
+        const char *part = whisper_full_get_segment_text(ctx, i);
+        if (part != nullptr) transcript += part;
+    }
+    return env->NewStringUTF(transcript.c_str());
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_iraqipersian_translator_WhisperNative_releaseModel(
+        JNIEnv *, jobject, jlong handle) {
+    auto *ctx = reinterpret_cast<whisper_context *>(handle);
+    if (ctx != nullptr) whisper_free(ctx);
+}
