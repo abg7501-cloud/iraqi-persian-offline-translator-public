@@ -38,7 +38,7 @@ def main() -> None:
         for intent in queries.findall("intent"):
             action = intent.find("action")
             if action is not None and action.get(ANDROID + "name") == "android.speech.RecognitionService":
-                fail("speech recognition service query must remain absent while speech is disabled")
+                fail("Android network/service-based recognition query must remain absent; local Whisper is used")
 
     activity_sources = list((ROOT / "app/src/main/java").rglob("*.kt"))
     for source in activity_sources:
@@ -48,7 +48,7 @@ def main() -> None:
             "import android.speech.RecognizerIntent",
         )
         if any(token in text for token in forbidden):
-            fail(f"speech recognition API must remain disabled in {source.relative_to(ROOT)}")
+            fail(f"Android service-based speech recognition must not be used in {source.relative_to(ROOT)}; local Whisper JNI is required")
 
         # Android TTS is allowed only as a device-local feature. The Activity
         # must delegate to the tested selector; the selector must exclude
@@ -75,6 +75,21 @@ def main() -> None:
 
     if not any("WhisperNative" in source.read_text(encoding="utf-8") for source in activity_sources):
         fail("offline Whisper native recognizer is missing")
+    controller = ROOT / "app/src/main/java/com/iraqipersian/translator/OfflineSpeechController.kt"
+    capture_state = ROOT / "app/src/main/java/com/iraqipersian/translator/OfflineSpeechCaptureState.kt"
+    capture_tests = ROOT / "app/src/test/java/com/iraqipersian/translator/OfflineSpeechCaptureStateTest.kt"
+    if not controller.is_file() or not capture_state.is_file() or not capture_tests.is_file():
+        fail("offline speech capture lifecycle implementation or tests are missing")
+    controller_text = controller.read_text(encoding="utf-8")
+    if "captureState.requestStart()" not in controller_text:
+        fail("microphone capture must remain requested while the bundled model is loading")
+    if "captureState.isCaptureRequested()" not in controller_text:
+        fail("microphone capture must check the pending request before opening AudioRecord")
+    if "captureState.markRecordingStarted()" not in controller_text:
+        fail("recording UI must activate only after AudioRecord starts successfully")
+    state_tests = capture_tests.read_text(encoding="utf-8")
+    if "cancellationBeforeAudioRecordStartsPreventsRecording" not in state_tests:
+        fail("capture cancellation-before-recording regression test is missing")
     print("Offline policy OK: no INTERNET permission, microphone permission is explicit, offline Whisper is wired, TTS restricted to offline voices, backup disabled")
 
 
