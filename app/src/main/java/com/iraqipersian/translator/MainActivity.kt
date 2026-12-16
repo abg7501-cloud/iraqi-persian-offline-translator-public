@@ -1122,14 +1122,17 @@ class MainActivity : Activity() {
 
     private fun speakWithOfflineVoice(text: String, localeTag: String) {
         val engine = textToSpeech ?: return
-        val offlineVoices = engine.voices
-            ?.filter { !it.isNetworkConnectionRequired }
-            .orEmpty()
-        val voice = offlineVoices.firstOrNull {
-            SpeechLocaleSupport.containsExactLocale(localeTag, listOf(it.locale.toLanguageTag()))
-        } ?: offlineVoices.firstOrNull {
-            SpeechLocaleSupport.isCompatibleLanguage(localeTag, it.locale.toLanguageTag())
-        }
+        val availableVoices = engine.voices?.toList().orEmpty()
+        val selectedVoiceIndex = SpeechLocaleSupport.selectOfflineVoiceIndex(
+            localeTag,
+            availableVoices.map { voice ->
+                SpeechVoiceDescriptor(
+                    localeTag = voice.locale.toLanguageTag(),
+                    requiresNetwork = voice.isNetworkConnectionRequired
+                )
+            }
+        )
+        val voice = selectedVoiceIndex?.let(availableVoices::getOrNull)
         if (voice == null) {
             val languageName = if (localeTag == "ar-IQ") "عربی" else "فارسی"
             toast("هیچ صدای آفلاین سازگار برای $languageName روی دستگاه نصب نیست؛ اینترنت استفاده نمی‌شود.")
