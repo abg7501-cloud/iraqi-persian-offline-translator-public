@@ -94,6 +94,12 @@ def main() -> None:
     activity_text = activity.read_text(encoding="utf-8")
     if "offlineSpeech.isCapturePending" not in activity_text:
         fail("the microphone button must allow cancelling while the model is loading")
+    mic_instrumentation = ROOT / "app/src/androidTest/java/com/iraqipersian/translator/OfflineSpeechCaptureInstrumentedTest.kt"
+    if not mic_instrumentation.is_file():
+        fail("Android microphone capture instrumentation test is missing")
+    mic_test_text = mic_instrumentation.read_text(encoding="utf-8")
+    if "recordingStarted.await" not in mic_test_text or "transcriptionFinished.await" not in mic_test_text:
+        fail("Android microphone capture test must wait for AudioRecord and local inference")
     print("Offline policy OK: no INTERNET permission, microphone permission is explicit, offline Whisper is wired, TTS restricted to offline voices, backup disabled")
 
 
