@@ -1090,11 +1090,16 @@ class MainActivity : Activity() {
 
     private fun listen(forTop: Boolean) {
         if (offlineSpeech.isBusy) {
-            if (offlineSpeech.isRecording) {
-                offlineSpeech.stop()
-                toast("ضبط متوقف شد؛ در حال تبدیل گفتار به متن آفلاین…")
-            } else {
-                toast("تشخیص گفتار قبلی هنوز در حال انجام است.")
+            when {
+                offlineSpeech.isRecording -> {
+                    offlineSpeech.stop()
+                    toast("ضبط متوقف شد؛ در حال تبدیل گفتار به متن آفلاین…")
+                }
+                offlineSpeech.isCapturePending -> {
+                    offlineSpeech.stop()
+                    toast("درخواست ضبط لغو شد.")
+                }
+                else -> toast("گفتار در حال تبدیل آفلاین به متن است؛ کمی صبر کن.")
             }
             return
         }
