@@ -98,8 +98,8 @@ def main() -> None:
     if not mic_instrumentation.is_file():
         fail("Android microphone capture instrumentation test is missing")
     mic_test_text = mic_instrumentation.read_text(encoding="utf-8")
-    if "recordingStarted.await" not in mic_test_text or "transcriptionFinished.await" not in mic_test_text:
-        fail("Android microphone capture test must wait for AudioRecord and local inference")
+    if "recordingStarted.await" not in mic_test_text or "operationFinished.await" not in mic_test_text or "recordingStopped.await" not in mic_test_text:
+        fail("Android microphone capture test must wait for AudioRecord startup, stop completion and idle state")
     print("Offline policy OK: no INTERNET permission, microphone permission is explicit, offline Whisper is wired, TTS restricted to offline voices, backup disabled")
 
 
