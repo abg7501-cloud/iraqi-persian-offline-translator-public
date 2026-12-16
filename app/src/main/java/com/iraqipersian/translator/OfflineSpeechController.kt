@@ -39,6 +39,7 @@ internal class OfflineSpeechController(
     val isBusy: Boolean get() = busy.get()
     val isModelLoaded: Boolean get() = modelContext != 0L
     val isRecording: Boolean get() = captureState.isRecording()
+    val isCapturePending: Boolean get() = captureState.isCaptureRequested()
 
     fun start(forTop: Boolean, isIraqi: Boolean) {
         if (closed || !busy.compareAndSet(false, true)) return
