@@ -90,6 +90,10 @@ def main() -> None:
     state_tests = capture_tests.read_text(encoding="utf-8")
     if "cancellationBeforeAudioRecordStartsPreventsRecording" not in state_tests:
         fail("capture cancellation-before-recording regression test is missing")
+    activity = ROOT / "app/src/main/java/com/iraqipersian/translator/MainActivity.kt"
+    activity_text = activity.read_text(encoding="utf-8")
+    if "offlineSpeech.isCapturePending" not in activity_text:
+        fail("the microphone button must allow cancelling while the model is loading")
     print("Offline policy OK: no INTERNET permission, microphone permission is explicit, offline Whisper is wired, TTS restricted to offline voices, backup disabled")
 
 
