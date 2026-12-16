@@ -37,6 +37,7 @@ internal class OfflineSpeechController(
     @Volatile private var closed = false
 
     val isBusy: Boolean get() = busy.get()
+    val isModelLoaded: Boolean get() = modelContext != 0L
     val isRecording: Boolean get() = recording.get()
 
     fun start(forTop: Boolean, isIraqi: Boolean) {
