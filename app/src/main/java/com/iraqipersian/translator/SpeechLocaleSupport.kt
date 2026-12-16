@@ -24,6 +24,16 @@ internal object SpeechLocaleSupport {
         return requestedLanguage.isNotEmpty() && requestedLanguage == availableLanguage
     }
 
+    /** Select an offline voice by index, preferring the exact region before same-language fallback. */
+    fun selectOfflineVoiceIndex(
+        requestedTag: String,
+        voices: List<SpeechVoiceDescriptor>
+    ): Int? {
+        val offline = voices.withIndex().filter { !it.value.requiresNetwork }
+        return offline.firstOrNull { containsExactLocale(requestedTag, listOf(it.value.localeTag)) }?.index
+            ?: offline.firstOrNull { isCompatibleLanguage(requestedTag, it.value.localeTag) }?.index
+    }
+
     /** A voice is eligible only when it is offline and speaks the requested language. */
     fun containsCompatibleOfflineVoice(
         requestedTag: String,
