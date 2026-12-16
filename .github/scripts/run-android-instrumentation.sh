@@ -2,7 +2,7 @@
 # Install the pinned model into app-private storage, then run all instrumentation tests.
 set -euo pipefail
 
-PACKAGE="com.iraqipersian.translator"
+PACKAGE="com.iraqipersian.translator.standalone"
 MODEL_ID="nllb-200-distilled-600m-int8-mobile"
 SOURCE_DIR="build/nllb-model"
 DEST_REL="files/model-candidates/$MODEL_ID"
