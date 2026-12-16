@@ -122,3 +122,5 @@ gradle testDebugUnitTest assembleDebug
 ## اصلاح آزمون شبیه‌ساز
 
 اسکریپت آزمون Android Emulator از شناسهٔ بستهٔ مستقل `com.iraqipersian.translator.standalone` استفاده می‌کند تا نصب مدل در فضای خصوصی برنامه و اجرای تست‌های دستگاهی روی همان APK انجام شود.
+
+Android emulator regression validation is explicitly triggered for the standalone package id (`com.iraqipersian.translator.standalone`).
