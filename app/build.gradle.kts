@@ -37,6 +37,8 @@ android {
         }
     }
 
+    externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
+
     // Package the matching NDK C++ runtime alongside DJL's JNI tokenizer.
     // The tokenizer AAR contains libdjl_tokenizer.so but intentionally does
     // not bundle libc++_shared.so, which that library requires at load time.
