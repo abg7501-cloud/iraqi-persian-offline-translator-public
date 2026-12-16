@@ -16,7 +16,7 @@
 
 ## آخرین انتشار امضاشده
 
-[Run 49828436031](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49828436031)، روی commit ادغام‌شدهٔ `8f43e0c40511f1605228603cee9c65c9943a6dff` موفق شد.
+[Run 49828436031](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49828436031)، روی commit ادغام‌شدهٔ `4df21ff30720c719ac528b41456005e4682f0d57` موفق شد.
 
 - مدل Whisper از نظر SHA-256 بررسی شد.
 - بررسی manifest و سیاست آفلاین موفق شد.
@@ -43,7 +43,7 @@
 
 ## شواهد تست
 
-[Run 49828395153](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49828395153) برای PR #11:
+[Run 49828395153](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49828395153) برای PR #13:
 - ۱۱ تست Android Instrumentation روی Emulator API 35.
 - صفر شکست، صفر خطا و صفر تست ردشده.
 - تست چرخهٔ میکروفون، شروع واقعی AudioRecord، توقف و بازگشت به حالت idle را پوشش می‌دهد.
