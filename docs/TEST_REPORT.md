@@ -14,7 +14,7 @@
 - `SHA256SUMS` تولید و همراه APK منتشر شد.
 - jobهای Android Instrumentation و NLLB smoke در اجرای push به‌دلیل شرط workflow skipped بودند؛ آن‌ها را نباید تست موفق همان اجرای push شمرد.
 
-## Android Instrumentation روی PR #13
+## Android Instrumentation روی PR #12
 
 [Run 49828395153](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49828395153) روی Emulator API 35:
 
