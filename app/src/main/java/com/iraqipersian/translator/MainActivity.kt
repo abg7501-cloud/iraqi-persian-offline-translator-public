@@ -1104,7 +1104,9 @@ class MainActivity : Activity() {
             return
         }
         val isIraqi = if (forTop) iraqiAtTop else !iraqiAtTop
+        val modelNeedsLoading = !offlineSpeech.isModelLoaded
         offlineSpeech.start(forTop, isIraqi)
+        if (modelNeedsLoading) toast("مدل گفتار آفلاین در حال آماده‌شدن است؛ بعد از فعال‌شدن میکروفون صحبت کن.")
     }
 
     private fun updateMicState(recording: Boolean) {
