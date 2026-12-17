@@ -51,6 +51,12 @@ android {
     packaging {
         jniLibs {
             pickFirsts += "**/libc++_shared.so"
+            // Release signing is enabled only in the trusted release job.
+            // Exclude emulator-only x86_64 AAR libraries from that APK too;
+            // debug builds retain them for x86_64 Android instrumentation.
+            if (!releaseKeystorePath.isNullOrBlank()) {
+                excludes += "**/x86_64/**"
+            }
         }
         resources {
             excludes += setOf(
