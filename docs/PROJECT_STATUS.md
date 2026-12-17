@@ -1,73 +1,76 @@
 # وضعیت پروژه و دروازهٔ انتشار
 
-آخرین بازبینی: 2026-12-16  
+آخرین بازبینی: 2026-12-17
 مخزن: `abg7501-cloud/iraqi-persian-offline-translator-public`
 
 ## وضعیت فعلی
 
-**نسخهٔ موجود یک Release Candidate امضاشده و قابل نصب آزمایشی است؛ انتشار پایدارِ کیفیت‌تأییدشده نیست.** قابلیت تشخیص گفتار آفلاین با Whisper در main ادغام شده است. انتشار نهایی فعلی در GitHub به‌صورت Prerelease ثبت شده است.
+**نسخهٔ 0.3.0 در main ادغام شده، CI آن موفق شده و APK کامل Release امضاشده منتشر شده است.** وضعیت GitHub Release همچنان Prerelease / Release Candidate است، زیرا آزمون گفتار واقعی و TTS روی گوشی فیزیکی انجام نشده است.
 
-- PR #9: افزودن Whisper و ورود گفتار آفلاین؛ ادغام‌شده.
-- PR #11: آزمون چرخهٔ ضبط میکروفون روی Emulator؛ ادغام‌شده.
-- PR #10: تغییرات اولیهٔ چرخهٔ ضبط با PR #11 و تغییرات بعدی جایگزین شد؛ PR قدیمی بسته شد.
-- مخزن عمومی همچنان Public است؛ مخزن خصوصی دست‌نخورده باقی مانده است.
+- PR #14 بهینه‌سازی ARM64 را وارد کرد؛ ایراد بسته‌بندی x86_64 در PRهای #15 و #16 رفع شد.
+- PR #17 تجربهٔ ضبط میکروفون را شفاف‌تر کرد.
+- PR #18 تست رونویسی آفلاین Whisper با نمونهٔ صوتی مصنوعی فارسی و عربی را افزود.
+- PR #20 جریان گفتار به متن، ترجمهٔ خودکار و درخواست پخش خودکار TTS آفلاین را اضافه کرد و ادغام شد.
+- PR #19 قدیمی به‌عنوان شاخهٔ تکراری بسته شد؛ PR #20 شاخهٔ مرجع است.
+- مخزن عمومی Public باقی مانده است؛ مخزن خصوصی و کلیدهای امضا تغییر داده نشده‌اند.
+
+## نسخه و فایل انتشار
+
+- نسخه: `0.3.0`، `versionCode=3`، `minSdk=24`.
 - شناسهٔ بسته: `com.iraqipersian.translator.standalone`.
-- نسخه: `0.2.0`، `versionCode=1`، `minSdk=24`.
+- معماری انتشار: فقط `arm64-v8a`؛ اندازهٔ APK: 120,915,755 بایت.
+- SHA-256 APK: `9fd7eee1e630a524517698695963248ded3f615b9c72830a31744db2c06d97cc`.
+- [دانلود APK](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-f1539e20021d2c0f6fe4dd28decadae90645ff75/app-release.apk)
+- [صفحهٔ Release](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/tag/android-f1539e20021d2c0f6fe4dd28decadae90645ff75)
+- [SHA256SUMS](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-f1539e20021d2c0f6fe4dd28decadae90645ff75/SHA256SUMS)
 
-## آخرین انتشار امضاشده
+## شواهد ساخت و امنیت
 
-[Run 49828436031](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49828436031)، روی commit ادغام‌شدهٔ `4df21ff30720c719ac528b41456005e4682f0d57` موفق شد.
+[Run 50046340292](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/50046340292) روی commit `f1539e20021d2c0f6fe4dd28decadae90645ff75` موفق شد:
 
-- مدل Whisper از نظر SHA-256 بررسی شد.
-- بررسی manifest و سیاست آفلاین موفق شد.
-- Unit Tests و ساخت APK/AAB امضاشده موفق شدند.
-- امضای APK با apksigner و امضای AAB با jarsigner تأیید شد.
-- فایل SHA256SUMS تولید و همراه APK منتشر شد.
-- انتشار GitHub با وضعیت **Prerelease** منتشر شد.
+- SHA-256 مدل Whisper و سازگاری manifest مدل NLLB بررسی شدند.
+- سیاست آفلاین و دادهٔ محلی بررسی شد.
+- Unit Tests و `assembleRelease bundleRelease` موفق شدند.
+- CI کلید امضا را بدون افشای مقادیر حساس آماده کرد و وجود alias پیکربندی‌شده را تأیید کرد.
+- `apksigner verify` برای APK و `jarsigner -verify` برای AAB موفق شدند.
+- بررسی APK نهایی: `RECORD_AUDIO` موجود و `INTERNET` غایب.
+- بررسی ABI: فقط `arm64-v8a` در APK انتشار.
+- SHA-256 فایل APK در metadata انتشار نیز ثبت شده است.
 
-لینک‌ها:
-- [دانلود APK](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-4df21ff30720c719ac528b41456005e4682f0d57/app-release.apk)
-- [صفحهٔ Release](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/tag/android-4df21ff30720c719ac528b41456005e4682f0d57)
-- [SHA256SUMS](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/releases/download/android-4df21ff30720c719ac528b41456005e4682f0d57/SHA256SUMS)
+## تست‌های Android
 
-## تشخیص گفتار آفلاین
+[Run 50044721538 — PR #20](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/50044721538):
 
-- موتور: whisper.cpp با مدل چندزبانهٔ tiny بسته‌بندی‌شده در APK.
-- ورودی فارسی با کد زبان `fa` و ورودی عربی با کد عمومی `ar` پردازش می‌شود.
-- ضبط mono با نرخ 16 kHz و سقف ۲۰ ثانیه انجام می‌شود.
-- صدای خام در حافظه می‌ماند و برای سرور ارسال یا به‌صورت فایل ضبط پایدار ذخیره نمی‌شود.
-- مجوز `RECORD_AUDIO` برای قابلیت میکروفون درخواست می‌شود؛ مجوز `INTERNET` در Manifest حذف شده است.
-- تست Emulator بارگذاری مدل از طریق JNI و چرخهٔ شروع/توقف AudioRecord را بررسی کرده است.
-- **تبدیل صدای واقعی انسان به متن در فارسی و عربی عراقی هنوز در آزمون سرتاسری تأیید نشده است.**
-- مدل، مدل اختصاصی عراقی نیست؛ دقت گفتار محاوره‌ای عراقی تضمین نشده است.
+- ۱۲ تست Android Instrumentation روی Emulator API 35؛ شکست ۰، خطا ۰، skipped ۰.
+- بارگذاری Whisper از JNI و رونویسی نمونهٔ صوتی مصنوعی فارسی و عربی با بررسی خروجی غیرخالی.
+- شروع و توقف محلی AudioRecord.
+- بارگذاری بستهٔ NLLB پین‌شده و اجرای inference در هر دو جهت.
+- Phrasebook، ترجمهٔ دوطرفه و رفتار Activity.
 
-## شواهد تست
+این تست‌ها کیفیت گفتار انسان یا لهجهٔ عراقی را نمی‌سنجند. تست‌های Emulator متعلق به اجرای PR هستند؛ اجرای push روی main ساخت و امضا را تأیید کرد و jobهای instrumentation در آن skipped بودند.
 
-[Run 49828395153](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49828395153) برای PR #12:
-- ۱۱ تست Android Instrumentation روی Emulator API 35.
-- صفر شکست، صفر خطا و صفر تست ردشده.
-- تست چرخهٔ میکروفون، شروع واقعی AudioRecord، توقف و بازگشت به حالت idle را پوشش می‌دهد.
-- تست جداگانه بارگذاری مدل Whisper از طریق JNI را پوشش می‌دهد.
-- این مجموعه، رونویسی گفتار انسان یا کیفیت تشخیص لهجه را تأیید نمی‌کند.
+## جریان گفتار و ترجمه
 
-[Run 49828436031](https://github.com/abg7501-cloud/iraqi-persian-offline-translator-public/actions/runs/49828436031) انتشار main را ساخت و امضا کرد؛ در اجرای push، jobهای instrumentation و smoke به‌صورت شرطی skipped شدند. بنابراین تست ۱۱تایی بالا متعلق به اجرای PR است، نه اجرای push.
+- کاربر ضبط را با میکروفون آغاز و با لمس دوبارهٔ همان میکروفون متوقف می‌کند؛ سقف ضبط ۲۰ ثانیه است.
+- Whisper گفتار را به‌صورت محلی به متن تبدیل می‌کند.
+- پس از transcript موفق، ترجمه به‌صورت خودکار اجرا می‌شود.
+- پس از ترجمهٔ معتبر، برنامه پخش متن مقصد را با voice آفلاین سازگار Android درخواست می‌کند.
+- در نبود voice آفلاین، برنامه به voice آنلاین fallback نمی‌کند.
+- این جریان در کد ادغام شده است؛ پخش واقعی TTS و دقت صدای انسان روی گوشی فیزیکی هنوز تأیید نشده‌اند.
 
-## موارد تأییدنشده و دروازهٔ انتشار پایدار
+## مدل‌ها و مجوزها
 
-1. رونویسی نمونهٔ صدای واقعی فارسی و عربی عراقی.
-2. نصب و استفاده روی گوشی فیزیکی.
-3. پخش واقعی TTS آفلاین روی گوشی.
-4. آزمون حالت پرواز روی دستگاه.
-5. ارزیابی انسانی کیفیت ترجمهٔ NLLB و طبیعی‌بودن لهجهٔ عراقی.
-6. سنجش حافظه، سرعت، باتری و پایداری روی چند دستگاه.
+- Whisper tiny چندزبانه داخل APK است؛ SHA-256: `be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21`؛ مجوز MIT.
+- NLLB شش فایل مجموعاً 658,182,611 بایت دارد و داخل APK نیست؛ باید دستی وارد شود.
+- مجوز NLLB برابر `CC-BY-NC-4.0` است؛ استفادهٔ تجاری مجاز نیست و انتساب منبع لازم است.
 
-**نتیجه:** APK کامل Release ساخته، امضا و منتشر شده و تست‌های CI ثبت‌شده موفق‌اند. به‌علت نبود آزمون گفتار واقعی و آزمون گوشی فیزیکی، این انتشار را Release Candidate می‌نامیم، نه محصول پایدارِ کیفیت‌تأییدشده.
+## موارد تأییدنشده
 
+1. رونویسی صدای واقعی انسان روی گوشی فیزیکی.
+2. دقت لهجهٔ عراقی و نرخ خطای کلمات.
+3. پخش واقعی TTS روی گوشی و موجودبودن voiceهای `ar-IQ` و `fa-IR`.
+4. آزمون حالت پرواز روی گوشی فیزیکی.
+5. ارزیابی انسانی کیفیت NLLB و طبیعی‌بودن ترجمه.
+6. سنجش RAM، سرعت، باتری و پایداری روی چند مدل گوشی.
 
-## بهینه‌سازی عملکرد و اندازه
-
-- Release با ABI محدود به `arm64-v8a` ساخته می‌شود؛ Debug برای Emulator، `x86_64` را نگه می‌دارد.
-- کتابخانهٔ C++ runtime فقط برای ABIهای استفاده‌شده کپی می‌شود.
-- Whisper تعداد thread را بر اساس تعداد هسته‌های CPU و با سقف ۴ انتخاب می‌کند.
-- CI محتوای ABI APK انتشار را بررسی می‌کند؛ اندازهٔ نهایی فقط پس از build جدید قابل گزارش است.
-- دستگاه‌های ۳۲بیتی با APK انتشار 0.2.0 سازگار نیستند.
+**نتیجه:** APK کامل Release ساخته، امضا و منتشر شده و تست‌های CI ثبت‌شده موفق‌اند. به‌علت نبود ارزیابی انسانی و آزمون گوشی فیزیکی، وضعیت Release را Prerelease نگه می‌داریم.
