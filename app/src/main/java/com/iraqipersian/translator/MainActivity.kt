@@ -91,7 +91,8 @@ class MainActivity : Activity() {
             onResult = { forTop, transcript ->
                 (if (forTop) top else bottom).setText(transcript)
                 clearLatestResult()
-                toast("گفتار به متن تبدیل شد.")
+                toast("گفتار به متن تبدیل شد؛ ترجمه شروع می‌شود…")
+                translateFrom(forTop, autoSpeak = true)
             },
             onError = { message -> toast(message) },
             onRecordingChanged = { recording -> updateMicState(recording) }
@@ -518,7 +519,10 @@ class MainActivity : Activity() {
         bottomMic.contentDescription = if (iraqiAtTop) "تشخیص گفتار آفلاین فارسی" else "تشخیص گفتار آفلاین عربی عراقی"
     }
 
-    private fun translateFrom(sourceTop: Boolean) {
+    // Preserve the original one-argument entry point used by the UI and existing tests.
+    private fun translateFrom(sourceTop: Boolean) = translateFrom(sourceTop, autoSpeak = false)
+
+    private fun translateFrom(sourceTop: Boolean, autoSpeak: Boolean) {
         val source = if (sourceTop) top else bottom
         val target = if (sourceTop) bottom else top
         val input = source.text.toString()
@@ -620,6 +624,10 @@ class MainActivity : Activity() {
                                 latestSourceText = input
                                 latestResultAtTop = !sourceTop
                                 toast(if (usedNllb) "خروجی آزمایشی NLLB؛ لهجهٔ عراقی تأیید نشده است." else "ترجمه با واژه‌نامهٔ بازبینی‌شده انجام شد.")
+                                // For microphone input, speak only after a real translation
+                                // has been placed in the target field. Never read a failure
+                                // notice or unchanged source text as if it were a translation.
+                                if (autoSpeak) speak(translated, isIraqi = !iraqiToPersian)
                             }
                         }
                     },
