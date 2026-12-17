@@ -55,7 +55,12 @@ android {
             // Exclude emulator-only x86_64 AAR libraries from that APK too;
             // debug builds retain them for x86_64 Android instrumentation.
             if (!releaseKeystorePath.isNullOrBlank()) {
-                excludes += "**/x86_64/**"
+                excludes += setOf(
+                    "**/x86_64/**",
+                    "lib/x86_64/**",
+                    "**/lib/x86_64/**",
+                    "**/x86_64/*.so"
+                )
             }
         }
         resources {
@@ -96,7 +101,9 @@ val copyNdkSharedRuntime by tasks.registering {
             "arm64-v8a" to "aarch64-linux-android",
             "x86_64" to "x86_64-linux-android"
         )
-        abiDirectories.forEach { (abi, triple) ->
+        abiDirectories
+            .filterKeys { abi -> releaseKeystorePath.isNullOrBlank() || abi == "arm64-v8a" }
+            .forEach { (abi, triple) ->
             val source = sysrootLibraries.resolve("$triple/libc++_shared.so")
             check(source.isFile) { "Missing NDK C++ runtime for $abi: $source" }
             val destination = outputDirectory.get().asFile.resolve("$abi/libc++_shared.so")
