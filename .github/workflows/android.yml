@@ -419,6 +419,7 @@ jobs:
           AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
           test -s "$APK"
           test -x "$AAPT"
+          mkdir -p build
           "$AAPT" dump permissions "$APK" > build/apk-permissions.txt
           if grep -Fq "android.permission.INTERNET" build/apk-permissions.txt; then
             echo "::error::Packaged APK unexpectedly requests INTERNET permission."
