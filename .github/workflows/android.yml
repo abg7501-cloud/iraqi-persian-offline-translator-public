@@ -407,6 +407,31 @@ jobs:
           SMALL100_TOKENIZER_JSON: ${{ github.workspace }}/app/build/test-fixtures/small100/tokenizer.json
         run: gradle testDebugUnitTest assembleDebug
 
+      - name: Verify packaged APK permissions remain offline-only
+        if: ${{ success() }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ] || [ "$HAS_RELEASE_SIGNING" != "true" ]; then
+            APK="app/build/outputs/apk/debug/app-debug.apk"
+          else
+            APK="app/build/outputs/apk/release/app-release.apk"
+          fi
+          AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          test -s "$APK"
+          test -x "$AAPT"
+          "$AAPT" dump permissions "$APK" > build/apk-permissions.txt
+          if grep -Fq "android.permission.INTERNET" build/apk-permissions.txt; then
+            echo "::error::Packaged APK unexpectedly requests INTERNET permission."
+            cat build/apk-permissions.txt
+            exit 1
+          fi
+          if ! grep -Fq "android.permission.RECORD_AUDIO" build/apk-permissions.txt; then
+            echo "::error::Packaged APK is missing user-initiated microphone permission."
+            cat build/apk-permissions.txt
+            exit 1
+          fi
+          echo "Packaged APK permissions verified: RECORD_AUDIO present; INTERNET absent."
+
       - name: Publish debug APK as a GitHub Release asset
         if: ${{ github.event_name != 'pull_request' && env.HAS_RELEASE_SIGNING != 'true' }}
         uses: softprops/action-gh-release@v2
