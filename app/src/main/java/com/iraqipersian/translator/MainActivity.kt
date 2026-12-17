@@ -519,7 +519,10 @@ class MainActivity : Activity() {
         bottomMic.contentDescription = if (iraqiAtTop) "تشخیص گفتار آفلاین فارسی" else "تشخیص گفتار آفلاین عربی عراقی"
     }
 
-    private fun translateFrom(sourceTop: Boolean, autoSpeak: Boolean = false) {
+    // Preserve the original one-argument entry point used by the UI and existing tests.
+    private fun translateFrom(sourceTop: Boolean) = translateFrom(sourceTop, autoSpeak = false)
+
+    private fun translateFrom(sourceTop: Boolean, autoSpeak: Boolean) {
         val source = if (sourceTop) top else bottom
         val target = if (sourceTop) bottom else top
         val input = source.text.toString()
