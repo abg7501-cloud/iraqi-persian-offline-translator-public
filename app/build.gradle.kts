@@ -16,8 +16,10 @@ android {
         minSdk = 24
         targetSdk = 35
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
+        // Debug keeps x86_64 for CI emulators; the distributed Release is ARM64 only.
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
     signingConfigs {
         if (!releaseKeystorePath.isNullOrBlank()) {
@@ -31,6 +33,9 @@ android {
     }
     buildTypes {
         getByName("release") {
+            // Ship only the native ABI used by modern Android phones.
+            // This excludes unused x86 and 32-bit ARM libraries from the signed APK.
+            ndk { abiFilters.clear(); abiFilters += "arm64-v8a" }
             if (!releaseKeystorePath.isNullOrBlank()) {
                 signingConfig = signingConfigs.getByName("release")
             }
@@ -79,11 +84,11 @@ val copyNdkSharedRuntime by tasks.registering {
             ?.firstOrNull { it.isDirectory && it.resolve("sysroot/usr/lib").isDirectory }
             ?: error("Could not locate NDK host toolchain under $prebuiltRoot")
         val sysrootLibraries = hostToolchain.resolve("sysroot/usr/lib")
+        // These are the only ABIs built: ARM64 for release phones and
+        // x86_64 for debug instrumentation on the Android Emulator.
         val abiDirectories = mapOf(
             "arm64-v8a" to "aarch64-linux-android",
-            "x86_64" to "x86_64-linux-android",
-            "armeabi-v7a" to "arm-linux-androideabi",
-            "x86" to "i686-linux-android"
+            "x86_64" to "x86_64-linux-android"
         )
         abiDirectories.forEach { (abi, triple) ->
             val source = sysrootLibraries.resolve("$triple/libc++_shared.so")
