@@ -25,6 +25,8 @@ class OfflinePhrasebookTest {
     @Test
     fun translatesHelloFromPersianToIraqi() {
         assertEquals("هلا", OfflinePhrasebook.translate("سلام", false))
+        assertEquals("هلا، شلونك؟", OfflinePhrasebook.translate("سلام، حال شما چطوره؟", false))
+        assertEquals("هلا، شلونك؟", OfflinePhrasebook.translate("سلام حال شما چطور است؟", false))
     }
 
     @Test
