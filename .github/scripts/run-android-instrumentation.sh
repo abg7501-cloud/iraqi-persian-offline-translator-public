@@ -74,8 +74,8 @@ print(f"Instrumentation XML summary: tests={total}, failures={failures}, errors=
 for name in names:
     print(f"INSTRUMENTATION TEST: {name}")
 
-if total != 11 or failures or errors or skipped:
-    print("ERROR: expected exactly 11 completed instrumentation tests with no failures, errors, or skips.")
+if total != 12 or failures or errors or skipped:
+    print("ERROR: expected exactly 12 completed instrumentation tests with no failures, errors, or skips.")
     sys.exit(1)
 PY
 report_status=$?

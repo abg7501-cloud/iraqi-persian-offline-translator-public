@@ -256,6 +256,18 @@ jobs:
             find /usr/local/lib/android/sdk/ndk -mindepth 1 -maxdepth 1 -type d ! -name '27.2.12479018' -exec sudo rm -rf {} +
           fi
           df -h /
+      - name: Generate offline Persian and Arabic speech fixtures for real Whisper inference
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends espeak-ng ffmpeg
+          mkdir -p app/src/androidTest/assets/speech-fixtures
+          espeak-ng -v fa -s 135 -w /tmp/fa-source.wav "سلام، حال شما چطور است؟ لطفاً به من کمک کنید."
+          espeak-ng -v ar -s 135 -w /tmp/ar-source.wav "مرحبا، كيف حالك؟ أريد الذهاب إلى السوق اليوم."
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/fa-source.wav -ar 16000 -ac 1 -c:a pcm_s16le app/src/androidTest/assets/speech-fixtures/fa.wav
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/ar-source.wav -ar 16000 -ac 1 -c:a pcm_s16le app/src/androidTest/assets/speech-fixtures/ar.wav
+          test -s app/src/androidTest/assets/speech-fixtures/fa.wav
+          test -s app/src/androidTest/assets/speech-fixtures/ar.wav
       - name: Run Android instrumentation tests on API 35 emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
