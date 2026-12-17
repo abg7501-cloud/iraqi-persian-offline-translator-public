@@ -47,7 +47,6 @@ internal class OfflineSpeechController(
             busy.set(false)
             return
         }
-        main.post { onRecordingChanged(false) }
         val thread = Thread {
             var localRecorder: AudioRecord? = null
             try {

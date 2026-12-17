@@ -40,6 +40,7 @@ class MainActivity : Activity() {
     private val translationInProgress = AtomicBoolean(false)
     private lateinit var offlineSpeech: OfflineSpeechController
     private var pendingSpeechTop: Boolean? = null
+    private var activeSpeechTop: Boolean? = null
     private val nllbRuntimeLock = Any()
     private var textToSpeech: TextToSpeech? = null
     private var textToSpeechReady = false
@@ -132,7 +133,7 @@ class MainActivity : Activity() {
             rotation = 180f
         }
         topMic = TextView(this).apply {
-            text = "🎙\\nگفتار عراقی"
+            text = "🎙\nگفتار عراقی"
             contentDescription = "شروع یا پایان تشخیص گفتار آفلاین عربی عراقی"
             isFocusable = true
             isClickable = true
@@ -225,7 +226,7 @@ class MainActivity : Activity() {
         })
 
         bottomMic = TextView(this).apply {
-            text = "🎙\\nگفتار فارسی"
+            text = "🎙\nگفتار فارسی"
             contentDescription = "شروع یا پایان تشخیص گفتار آفلاین فارسی"
             isFocusable = true
             isClickable = true
@@ -511,9 +512,9 @@ class MainActivity : Activity() {
         bottomLabel.text = if (iraqiAtTop) "فارسی" else "عربی عراقی"
         top.hint = if (iraqiAtTop) "متن عراقی را وارد کنید…" else "متن فارسی را وارد کنید…"
         bottom.hint = if (iraqiAtTop) "متن فارسی را وارد کنید…" else "متن عراقی را وارد کنید…"
-        topMic.text = if (iraqiAtTop) "🎙\\nگفتار عراقی" else "🎙\\nگفتار فارسی"
+        topMic.text = if (iraqiAtTop) "🎙\nگفتار عراقی" else "🎙\nگفتار فارسی"
         topMic.contentDescription = if (iraqiAtTop) "تشخیص گفتار آفلاین عربی عراقی" else "تشخیص گفتار آفلاین فارسی"
-        bottomMic.text = if (iraqiAtTop) "🎙\\nگفتار فارسی" else "🎙\\nگفتار عراقی"
+        bottomMic.text = if (iraqiAtTop) "🎙\nگفتار فارسی" else "🎙\nگفتار عراقی"
         bottomMic.contentDescription = if (iraqiAtTop) "تشخیص گفتار آفلاین فارسی" else "تشخیص گفتار آفلاین عربی عراقی"
     }
 
@@ -1097,7 +1098,7 @@ class MainActivity : Activity() {
                 }
                 offlineSpeech.isCapturePending -> {
                     offlineSpeech.stop()
-                    toast("درخواست ضبط لغو شد.")
+                    toast("آماده‌سازی ضبط لغو شد.")
                 }
                 else -> toast("گفتار در حال تبدیل آفلاین به متن است؛ کمی صبر کن.")
             }
@@ -1110,14 +1111,25 @@ class MainActivity : Activity() {
         }
         val isIraqi = if (forTop) iraqiAtTop else !iraqiAtTop
         val modelNeedsLoading = !offlineSpeech.isModelLoaded
+        activeSpeechTop = forTop
         offlineSpeech.start(forTop, isIraqi)
-        if (modelNeedsLoading) toast("مدل گفتار آفلاین در حال آماده‌شدن است؛ بعد از فعال‌شدن میکروفون صحبت کن.")
+        if (modelNeedsLoading) toast("مدل گفتار آفلاین در حال آماده‌شدن است؛ پس از ظاهرشدن پیام «در حال ضبط» صحبت کن.")
+        else toast("برای شروع صحبت صبر کن؛ برای پایان ضبط، دوباره همان میکروفون را لمس کن. سقف ضبط ۲۰ ثانیه است.")
     }
 
     private fun updateMicState(recording: Boolean) {
-        if (::topMic.isInitialized && ::bottomMic.isInitialized) {
-            topMic.alpha = if (recording) 0.65f else 1f
-            bottomMic.alpha = if (recording) 0.65f else 1f
+        if (!::topMic.isInitialized || !::bottomMic.isInitialized) return
+        val target = activeSpeechTop
+        if (recording && target != null) {
+            val mic = if (target) topMic else bottomMic
+            mic.text = "🔴\nدر حال ضبط\nبرای پایان لمس کن"
+            mic.alpha = 0.75f
+            mic.contentDescription = "در حال ضبط گفتار آفلاین؛ برای پایان ضبط دوباره لمس کنید"
+        } else if (!recording) {
+            topMic.alpha = 1f
+            bottomMic.alpha = 1f
+            activeSpeechTop = null
+            updateLabels()
         }
     }
 
