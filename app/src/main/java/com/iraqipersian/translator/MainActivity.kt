@@ -514,7 +514,7 @@ class MainActivity : Activity() {
         bottom.hint = if (iraqiAtTop) "متن فارسی را وارد کنید…" else "متن عراقی را وارد کنید…"
         topMic.text = if (iraqiAtTop) "🎙\nگفتار عراقی" else "🎙\nگفتار فارسی"
         topMic.contentDescription = if (iraqiAtTop) "تشخیص گفتار آفلاین عربی عراقی" else "تشخیص گفتار آفلاین فارسی"
-        bottomMic.text = if (iraqiAtTop) "🎙\\nگفتار فارسی" else "🎙\\nگفتار عراقی"
+        bottomMic.text = if (iraqiAtTop) "🎙\nگفتار فارسی" else "🎙\nگفتار عراقی"
         bottomMic.contentDescription = if (iraqiAtTop) "تشخیص گفتار آفلاین فارسی" else "تشخیص گفتار آفلاین عربی عراقی"
     }
 
@@ -1122,7 +1122,7 @@ class MainActivity : Activity() {
         val target = activeSpeechTop
         if (recording && target != null) {
             val mic = if (target) topMic else bottomMic
-            mic.text = "🔴\\nدر حال ضبط\\nبرای پایان لمس کن"
+            mic.text = "🔴\nدر حال ضبط\nبرای پایان لمس کن"
             mic.alpha = 0.75f
             mic.contentDescription = "در حال ضبط گفتار آفلاین؛ برای پایان ضبط دوباره لمس کنید"
         } else if (!recording) {
