@@ -418,6 +418,21 @@ jobs:
           test -s "$AAB"
           test -x "$APKSIGNER"
           "$APKSIGNER" verify --verbose --print-certs "$APK" > "$EVIDENCE/apk-signature.txt" 2>&1
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          apk = Path("app/build/outputs/apk/release/app-release.apk")
+          with ZipFile(apk) as archive:
+              abis = sorted({
+                  name.split("/")[1]
+                  for name in archive.namelist()
+                  if name.startswith("lib/") and len(name.split("/")) > 2
+              })
+          if abis != ["arm64-v8a"]:
+              raise SystemExit(f"Release APK must contain only arm64-v8a native libraries; found: {abis}")
+          print(f"Release ABI check passed: {abis}; APK size: {apk.stat().st_size:,} bytes")
+          PY
           LC_ALL=C jarsigner -verify -certs "$AAB" > "$EVIDENCE/aab-signature.txt" 2>&1
           grep -Fq "jar verified." "$EVIDENCE/aab-signature.txt"
           {
