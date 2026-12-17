@@ -34,7 +34,8 @@ class OfflineSpeechNativeInstrumentedTest {
                 "fa" to "speech-fixtures/fa.wav",
                 "ar" to "speech-fixtures/ar.wav"
             ).forEach { (language, assetPath) ->
-                val pcm = readMonoPcm16k(context.assets.open(assetPath).use { it.readBytes() })
+                val testAssets = InstrumentationRegistry.getInstrumentation().context.assets
+                val pcm = readMonoPcm16k(testAssets.open(assetPath).use { it.readBytes() })
                 assertTrue("$language fixture must contain enough audio", pcm.size >= 8_000)
                 val transcript = native.transcribe(handle, pcm, language).trim()
                 assertTrue(
