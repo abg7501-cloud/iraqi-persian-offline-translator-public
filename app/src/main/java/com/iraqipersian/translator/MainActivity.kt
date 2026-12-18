@@ -779,13 +779,12 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle("موتور ترجمهٔ آفلاین")
             .setMessage(
-                "مدل هدف: NLLB-200 distilled 600M با پشتیبانی کدهای acm_Arab و pes_Arab. حجم بسته حدود ۶۲۸ مگابایت است. استفاده فقط شخصی و غیرتجاری؛ مجوز CC BY-NC 4.0 و ذکر منبع Meta AI لازم است.\n\n" +
+                "مدل هدف: NLLB-200 distilled 600M با پشتیبانی کدهای acm_Arab و pes_Arab. حجم بسته ۶۵۸ مگابایت (حدود ۶۲۸ MiB) است. استفاده فقط شخصی و غیرتجاری؛ مجوز CC BY-NC 4.0 و ذکر منبع Meta AI لازم است.\n\n" +
                     "برای نصب آفلاین، پوشهٔ حاوی فایل‌های encoder.onnx، encoder.bin، decoder.onnx، decoder.bin، shared.bin و tokenizer.json را انتخاب کن. برنامه آن‌ها را در حافظهٔ خصوصی کپی و SHA-256 پین‌شده را بررسی می‌کند.\n\n" +
                     "اجرای فنی NLLB روی Android Emulator در هر دو جهت ثبت شده است؛ اما کیفیت ترجمهٔ عراقی تأیید نشده و آزمون روی گوشی فیزیکی هنوز انجام نشده است. نصب فایل‌ها به‌تنهایی تضمین‌کنندهٔ ترجمهٔ درست نیست." +
                     nllbSummary
             )
             .setPositiveButton("نصب بستهٔ NLLB") { _, _ -> launchNllbFolderPicker() }
-            .setNeutralButton("بستهٔ آزمایشی SMaLL-100") { _, _ -> launchSmall100FolderPicker() }
             .setNegativeButton("بستن", null)
             .show()
     }
