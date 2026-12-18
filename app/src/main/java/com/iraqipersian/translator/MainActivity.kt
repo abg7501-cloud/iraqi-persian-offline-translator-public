@@ -1144,13 +1144,13 @@ class MainActivity : Activity() {
             when {
                 offlineSpeech.isRecording -> {
                     offlineSpeech.stop()
-                    toast("ضبط متوقف شد؛ در حال تبدیل گفتار به متن آفلاین…")
+                    toast("شنیدن متوقف شد؛ متن نهایی و ترجمه در حال تکمیل است…")
                 }
                 offlineSpeech.isCapturePending -> {
                     offlineSpeech.stop()
                     toast("آماده‌سازی ضبط لغو شد.")
                 }
-                else -> toast("گفتار در حال تبدیل آفلاین به متن است؛ کمی صبر کن.")
+                else -> toast("در حال تکمیل متن و ترجمهٔ نهایی هستم؛ کمی صبر کن.")
             }
             return
         }
@@ -1163,7 +1163,7 @@ class MainActivity : Activity() {
         val modelNeedsLoading = !offlineSpeech.isModelLoaded
         activeSpeechTop = forTop
         offlineSpeech.start(forTop, isIraqi)
-        if (modelNeedsLoading) toast("مدل گفتار آفلاین در حال آماده‌شدن است؛ پس از ظاهرشدن پیام «در حال ضبط» صحبت کن.")
+        if (modelNeedsLoading) toast("مدل گفتار آفلاین در حال آماده‌شدن است؛ پس از ظاهرشدن پیام «در حال شنیدن» صحبت کن.")
         else toast("در حال شنیدن؛ متن و ترجمه هنگام صحبت به‌روز می‌شوند. برای توقف دوباره میکروفون را لمس کن.")
     }
 
