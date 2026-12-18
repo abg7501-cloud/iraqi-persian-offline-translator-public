@@ -118,6 +118,8 @@ internal class OfflineSpeechController(
                             }
                         }
                     } catch (error: Exception) {
+                        captureState.cancel()
+                        runCatching { recorder?.stop() }
                         if (!closed) main.post { onError(error.message ?: "تشخیص زندهٔ گفتار ناموفق بود.") }
                     }
                 }.apply { name = "offline-whisper-live"; start() }
@@ -155,7 +157,7 @@ internal class OfflineSpeechController(
                 }
             } catch (error: Exception) {
                 captureState.cancel()
-                runCatching { inferenceThread?.join(5000) }
+                runCatching { inferenceThread?.join() }
                 if (!closed) main.post { onError(error.message ?: "تشخیص گفتار ناموفق بود.") }
             } finally {
                 captureState.cancel()
