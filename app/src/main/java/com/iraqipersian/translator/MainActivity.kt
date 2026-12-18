@@ -1153,7 +1153,7 @@ class MainActivity : Activity() {
         activeSpeechTop = forTop
         offlineSpeech.start(forTop, isIraqi)
         if (modelNeedsLoading) toast("مدل گفتار آفلاین در حال آماده‌شدن است؛ پس از ظاهرشدن پیام «در حال ضبط» صحبت کن.")
-        else toast("برای شروع صحبت صبر کن؛ برای پایان ضبط، دوباره همان میکروفون را لمس کن. سقف ضبط ۲۰ ثانیه است.")
+        else toast("در حال شنیدن؛ متن و ترجمه هنگام صحبت به‌روز می‌شوند. برای توقف دوباره میکروفون را لمس کن.")
     }
 
     private fun updateMicState(recording: Boolean) {
@@ -1163,7 +1163,7 @@ class MainActivity : Activity() {
             val mic = if (target) topMic else bottomMic
             mic.text = "🔴\nدر حال ضبط\nبرای پایان لمس کن"
             mic.alpha = 0.75f
-            mic.contentDescription = "در حال ضبط گفتار آفلاین؛ برای پایان ضبط دوباره لمس کنید"
+            mic.contentDescription = "در حال تشخیص زندهٔ گفتار آفلاین؛ برای توقف دوباره لمس کنید"
         } else if (!recording) {
             topMic.alpha = 1f
             bottomMic.alpha = 1f
