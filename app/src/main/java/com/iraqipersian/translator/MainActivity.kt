@@ -247,7 +247,8 @@ class MainActivity : Activity() {
         val languages = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            layoutDirection = View.LAYOUT_DIRECTION_LTR        }
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+        }
         languages.addView(languageChip("عربي") { openTextEditor(iraqiAtTop) },
             LinearLayout.LayoutParams(0, dp(70), 1f))
         languages.addView(TextView(this).apply {
@@ -496,7 +497,8 @@ class MainActivity : Activity() {
     }
 
     private fun circle(color: Int) = android.graphics.drawable.GradientDrawable().apply {
-        shape = android.graphics.drawable.GradientDrawable.OVAL        setColor(color)
+        shape = android.graphics.drawable.GradientDrawable.OVAL
+        setColor(color)
     }
 
     private fun rounded(color: Int, radius: Int) = android.graphics.drawable.GradientDrawable().apply {
@@ -745,7 +747,8 @@ class MainActivity : Activity() {
                     restoreHistoryItem(item)
                     showLatestText(item.optString("target"))
                 }
-            }            row.addView(content, LinearLayout.LayoutParams(0, -2, 1f))
+            }
+            row.addView(content, LinearLayout.LayoutParams(0, -2, 1f))
             if (favorites) row.addView(button("حذف") {
                 val updated = readItems("favorites")
                 updated.remove(index)
@@ -782,7 +785,7 @@ class MainActivity : Activity() {
                     nllbSummary
             )
             .setPositiveButton("نصب بستهٔ NLLB") { _, _ -> launchNllbFolderPicker() }
-            .setNegativeButton("بستن", null)
+                        .setNegativeButton("بستن", null)
             .show()
     }
 
@@ -993,7 +996,8 @@ class MainActivity : Activity() {
             cursor.use {
                 val idColumn = it.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
                 val nameColumn = it.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
-                val typeColumn = it.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_MIME_TYPE)                while (it.moveToNext()) {
+                val typeColumn = it.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_MIME_TYPE)
+                while (it.moveToNext()) {
                     if (isCancelled()) return found
                     val id = it.getString(idColumn) ?: continue
                     val name = it.getString(nameColumn) ?: continue
@@ -1242,7 +1246,8 @@ class MainActivity : Activity() {
 
     private fun shareBoth() {
         if (top.text.isBlank() && bottom.text.isBlank()) return
-        share("${topLabel.text}:\n${top.text}\n\n${bottomLabel.text}:\n${bottom.text}")    }
+        share("${topLabel.text}:\n${top.text}\n\n${bottomLabel.text}:\n${bottom.text}")
+    }
 
     private fun label(value: String) = TextView(this).apply {
         text = value
