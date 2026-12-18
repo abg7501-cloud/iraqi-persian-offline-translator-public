@@ -116,7 +116,18 @@ class MainActivity : Activity() {
                 source.setText(transcript)
                 clearLatestResult()
                 toast("گفتار نهایی شد؛ ترجمهٔ کامل می‌شود…")
-                translateFrom(forTop, autoSpeak = true)
+                val finalizeTranslation = object : Runnable {
+                    override fun run() {
+                        if (isFinishing || isDestroyed) return
+                        if (translationInProgress.get()) {
+                            liveTranslationHandler.postDelayed(this, 300)
+                        } else {
+                            translateFrom(forTop, autoSpeak = true)
+                        }
+                    }
+                }
+                liveTranslationRunnable = finalizeTranslation
+                liveTranslationHandler.post(finalizeTranslation)
             },
             onError = { message -> toast(message) },
             onRecordingChanged = { recording -> updateMicState(recording) }
