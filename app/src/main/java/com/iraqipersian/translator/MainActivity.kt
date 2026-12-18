@@ -785,7 +785,7 @@ class MainActivity : Activity() {
                     nllbSummary
             )
             .setPositiveButton("نصب بستهٔ NLLB") { _, _ -> launchNllbFolderPicker() }
-                        .setNegativeButton("بستن", null)
+            .setNegativeButton("بستن", null)
             .show()
     }
 
