@@ -49,10 +49,10 @@ class OfflineSpeechNativeInstrumentedTest {
     }
 
     private fun copyBundledModel(context: android.content.Context): File {
-        val model = File(context.filesDir, "whisper-test/ggml-tiny.bin")
+        val model = File(context.filesDir, "whisper-test/ggml-base.bin")
         model.parentFile?.mkdirs()
         if (!model.isFile || model.length() < 1_000_000L) {
-            context.assets.open("whisper/ggml-tiny.bin").use { input ->
+            context.assets.open("whisper/ggml-base.bin").use { input ->
                 model.outputStream().use { output -> input.copyTo(output) }
             }
         }
