@@ -15,6 +15,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.view.Gravity
 import android.view.View
@@ -38,6 +40,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 class MainActivity : Activity() {
     private val translationEngine: OfflineTranslationEngine = PhrasebookTranslationEngine
     private val translationInProgress = AtomicBoolean(false)
+    private val liveTranslationHandler = Handler(Looper.getMainLooper())
+    private var liveTranslationRunnable: Runnable? = null
     private lateinit var offlineSpeech: OfflineSpeechController
     private var pendingSpeechTop: Boolean? = null
     private var activeSpeechTop: Boolean? = null
@@ -88,11 +92,42 @@ class MainActivity : Activity() {
         createUi()
         offlineSpeech = OfflineSpeechController(
             this,
-            onResult = { forTop, transcript ->
-                (if (forTop) top else bottom).setText(transcript)
+            onPartialResult = { forTop, transcript ->
+                val source = if (forTop) top else bottom
+                if (source.text.toString() != transcript) source.setText(transcript)
                 clearLatestResult()
-                toast("گفتار به متن تبدیل شد؛ ترجمه شروع می‌شود…")
-                translateFrom(forTop, autoSpeak = true)
+                liveTranslationRunnable?.let(liveTranslationHandler::removeCallbacks)
+                val update = object : Runnable {
+                    override fun run() {
+                        if (isFinishing || isDestroyed || source.text.toString() != transcript) return
+                        if (translationInProgress.get()) {
+                            liveTranslationHandler.postDelayed(this, 400)
+                        } else {
+                            translateFrom(forTop, autoSpeak = false, livePreview = true)
+                        }
+                    }
+                }
+                liveTranslationRunnable = update
+                liveTranslationHandler.postDelayed(update, 900)
+            },
+            onResult = { forTop, transcript ->
+                liveTranslationRunnable?.let(liveTranslationHandler::removeCallbacks)
+                val source = if (forTop) top else bottom
+                source.setText(transcript)
+                clearLatestResult()
+                toast("گفتار نهایی شد؛ ترجمهٔ کامل می‌شود…")
+                val finalizeTranslation = object : Runnable {
+                    override fun run() {
+                        if (isFinishing || isDestroyed) return
+                        if (translationInProgress.get()) {
+                            liveTranslationHandler.postDelayed(this, 300)
+                        } else {
+                            translateFrom(forTop, autoSpeak = true)
+                        }
+                    }
+                }
+                liveTranslationRunnable = finalizeTranslation
+                liveTranslationHandler.post(finalizeTranslation)
             },
             onError = { message -> toast(message) },
             onRecordingChanged = { recording -> updateMicState(recording) }
@@ -522,7 +557,7 @@ class MainActivity : Activity() {
     // Preserve the original one-argument entry point used by the UI and existing tests.
     private fun translateFrom(sourceTop: Boolean) = translateFrom(sourceTop, autoSpeak = false)
 
-    private fun translateFrom(sourceTop: Boolean, autoSpeak: Boolean) {
+    private fun translateFrom(sourceTop: Boolean, autoSpeak: Boolean, livePreview: Boolean = false) {
         val source = if (sourceTop) top else bottom
         val target = if (sourceTop) bottom else top
         val input = source.text.toString()
@@ -540,7 +575,7 @@ class MainActivity : Activity() {
         target.text.clear()
         clearLatestResult()
         val directionLabel = if (iraqiToPersian) "عراقی به فارسی" else "فارسی به عراقی"
-        toast("در حال ترجمهٔ $directionLabel…")
+        if (!livePreview) toast("در حال ترجمهٔ $directionLabel…")
 
         Thread {
             val result = runCatching {
@@ -586,6 +621,10 @@ class MainActivity : Activity() {
                     }
                     return@runOnUiThread
                 }
+                if (livePreview && source.text.toString() != input) {
+                    // A newer live hypothesis arrived while this translation was running.
+                    return@runOnUiThread
+                }
                 result.fold(
                     onSuccess = { (translated, usedNllb) ->
                         when {
@@ -612,27 +651,31 @@ class MainActivity : Activity() {
                             }
                             else -> {
                                 target.setText(translated)
-                                saveHistory(
-                                    if (iraqiToPersian) "عربی عراقی" else "فارسی",
-                                    input,
-                                    if (iraqiToPersian) "فارسی" else "عربی عراقی",
-                                    translated
-                                )
+                                if (!livePreview) {
+                                    saveHistory(
+                                        if (iraqiToPersian) "عربی عراقی" else "فارسی",
+                                        input,
+                                        if (iraqiToPersian) "فارسی" else "عربی عراقی",
+                                        translated
+                                    )
+                                }
                                 (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager)
                                     .hideSoftInputFromWindow(source.windowToken, 0)
                                 showLatestText(translated)
                                 latestSourceText = input
                                 latestResultAtTop = !sourceTop
-                                toast(if (usedNllb) "خروجی آزمایشی NLLB؛ لهجهٔ عراقی تأیید نشده است." else "ترجمه با واژه‌نامهٔ بازبینی‌شده انجام شد.")
+                                if (!livePreview) {
+                                    toast(if (usedNllb) "خروجی آزمایشی NLLB؛ لهجهٔ عراقی تأیید نشده است." else "ترجمه با واژه‌نامهٔ بازبینی‌شده انجام شد.")
+                                }
                                 // For microphone input, speak only after a real translation
                                 // has been placed in the target field. Never read a failure
                                 // notice or unchanged source text as if it were a translation.
-                                if (autoSpeak) speak(translated, isIraqi = !iraqiToPersian)
+                                if (autoSpeak && !livePreview) speak(translated, isIraqi = !iraqiToPersian)
                             }
                         }
                     },
                     onFailure = { error ->
-                        toast("ترجمه انجام نشد: ${error.message ?: "خطای ناشناخته"}")
+                        if (!livePreview) toast("ترجمه انجام نشد: ${error.message ?: "خطای ناشناخته"}")
                     }
                 )
             }
@@ -1101,13 +1144,13 @@ class MainActivity : Activity() {
             when {
                 offlineSpeech.isRecording -> {
                     offlineSpeech.stop()
-                    toast("ضبط متوقف شد؛ در حال تبدیل گفتار به متن آفلاین…")
+                    toast("شنیدن متوقف شد؛ متن نهایی و ترجمه در حال تکمیل است…")
                 }
                 offlineSpeech.isCapturePending -> {
                     offlineSpeech.stop()
                     toast("آماده‌سازی ضبط لغو شد.")
                 }
-                else -> toast("گفتار در حال تبدیل آفلاین به متن است؛ کمی صبر کن.")
+                else -> toast("در حال تکمیل متن و ترجمهٔ نهایی هستم؛ کمی صبر کن.")
             }
             return
         }
@@ -1120,8 +1163,8 @@ class MainActivity : Activity() {
         val modelNeedsLoading = !offlineSpeech.isModelLoaded
         activeSpeechTop = forTop
         offlineSpeech.start(forTop, isIraqi)
-        if (modelNeedsLoading) toast("مدل گفتار آفلاین در حال آماده‌شدن است؛ پس از ظاهرشدن پیام «در حال ضبط» صحبت کن.")
-        else toast("برای شروع صحبت صبر کن؛ برای پایان ضبط، دوباره همان میکروفون را لمس کن. سقف ضبط ۲۰ ثانیه است.")
+        if (modelNeedsLoading) toast("مدل گفتار آفلاین در حال آماده‌شدن است؛ پس از ظاهرشدن پیام «در حال شنیدن» صحبت کن.")
+        else toast("در حال شنیدن؛ متن و ترجمه هنگام صحبت به‌روز می‌شوند. برای توقف دوباره میکروفون را لمس کن.")
     }
 
     private fun updateMicState(recording: Boolean) {
@@ -1131,7 +1174,7 @@ class MainActivity : Activity() {
             val mic = if (target) topMic else bottomMic
             mic.text = "🔴\nدر حال ضبط\nبرای پایان لمس کن"
             mic.alpha = 0.75f
-            mic.contentDescription = "در حال ضبط گفتار آفلاین؛ برای پایان ضبط دوباره لمس کنید"
+            mic.contentDescription = "در حال تشخیص زندهٔ گفتار آفلاین؛ برای توقف دوباره لمس کنید"
         } else if (!recording) {
             topMic.alpha = 1f
             bottomMic.alpha = 1f

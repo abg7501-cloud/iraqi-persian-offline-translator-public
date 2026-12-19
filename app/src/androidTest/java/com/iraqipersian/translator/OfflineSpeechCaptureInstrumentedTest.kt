@@ -30,6 +30,7 @@ class OfflineSpeechCaptureInstrumentedTest {
         val sawRecordingStart = AtomicBoolean(false)
         val controller = OfflineSpeechController(
             context = context,
+            onPartialResult = { _, _ -> },
             onResult = { _, _ -> operationFinished.countDown() },
             onError = { message ->
                 errorMessage.set(message)
@@ -52,7 +53,7 @@ class OfflineSpeechCaptureInstrumentedTest {
                 recordingStarted.await(90, TimeUnit.SECONDS)
             )
             // Stop before the 500 ms minimum so the emulator need not synthesize human speech.
-            Thread.sleep(150)
+            Thread.sleep(50)
             controller.stop()
             assertTrue(
                 "Stopping microphone capture should complete promptly",
