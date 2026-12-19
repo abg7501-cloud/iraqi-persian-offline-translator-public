@@ -109,12 +109,16 @@ internal class OfflineSpeechController(
                             }
                         }
                         val finalAudio = synchronized(sampleLock) { samples.copyOf(sampleCount) }
-                        if (!closed && finalAudio.size >= SAMPLE_RATE / 2) {
-                            val transcript = native.transcribe(modelContext, finalAudio, language).trim()
-                            if (transcript.isBlank()) {
-                                main.post { if (!closed) onError("متنی از صدا تشخیص داده نشد؛ نزدیک‌تر و واضح‌تر صحبت کن.") }
+                        if (!closed) {
+                            if (finalAudio.size >= SAMPLE_RATE / 2) {
+                                val transcript = native.transcribe(modelContext, finalAudio, language).trim()
+                                if (transcript.isBlank()) {
+                                    main.post { if (!closed) onError("متنی از صدا تشخیص داده نشد؛ نزدیک‌تر و واضح‌تر صحبت کن.") }
+                                } else {
+                                    main.post { if (!closed) onResult(forTop, transcript) }
+                                }
                             } else {
-                                main.post { if (!closed) onResult(forTop, transcript) }
+                                main.post { if (!closed) onError("صدای کافی ضبط نشد؛ دوباره تلاش کن.") }
                             }
                         }
                     } catch (error: Exception) {
