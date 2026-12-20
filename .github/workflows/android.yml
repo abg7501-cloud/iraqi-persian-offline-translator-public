@@ -69,9 +69,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p app/src/main/assets/whisper
-          curl --fail --location --retry 3 --output app/src/main/assets/whisper/ggml-tiny.bin \
-            https://huggingface.co/ggerganov/whisper.cpp/resolve/fb5ed9369c26eaf08392504d8446da431e0fffb9/ggml-tiny.bin
-          echo "be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21  app/src/main/assets/whisper/ggml-tiny.bin" | sha256sum --check
+          curl --fail --location --retry 3 --output app/src/main/assets/whisper/ggml-base.bin \
+            https://huggingface.co/ggerganov/whisper.cpp/resolve/0b364b566045a405be7225ee1e415a073e04da77/ggml-base.bin
+          echo "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe  app/src/main/assets/whisper/ggml-base.bin" | sha256sum --check
       - name: Download exact pinned NLLB mobile package for emulator
         env:
           HF_HUB_DISABLE_TELEMETRY: "1"
@@ -195,9 +195,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p app/src/main/assets/whisper
-          curl --fail --location --retry 3 --output app/src/main/assets/whisper/ggml-tiny.bin \
-            https://huggingface.co/ggerganov/whisper.cpp/resolve/fb5ed9369c26eaf08392504d8446da431e0fffb9/ggml-tiny.bin
-          echo "be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21  app/src/main/assets/whisper/ggml-tiny.bin" | sha256sum --check
+          curl --fail --location --retry 3 --output app/src/main/assets/whisper/ggml-base.bin \
+            https://huggingface.co/ggerganov/whisper.cpp/resolve/0b364b566045a405be7225ee1e415a073e04da77/ggml-base.bin
+          echo "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe  app/src/main/assets/whisper/ggml-base.bin" | sha256sum --check
       - name: Download exact pinned NLLB mobile package for instrumentation
         env:
           HF_HUB_DISABLE_TELEMETRY: "1"
@@ -300,9 +300,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p app/src/main/assets/whisper
-          curl --fail --location --retry 3 --output app/src/main/assets/whisper/ggml-tiny.bin \
-            https://huggingface.co/ggerganov/whisper.cpp/resolve/fb5ed9369c26eaf08392504d8446da431e0fffb9/ggml-tiny.bin
-          echo "be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21  app/src/main/assets/whisper/ggml-tiny.bin" | sha256sum --check
+          curl --fail --location --retry 3 --output app/src/main/assets/whisper/ggml-base.bin \
+            https://huggingface.co/ggerganov/whisper.cpp/resolve/0b364b566045a405be7225ee1e415a073e04da77/ggml-base.bin
+          echo "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe  app/src/main/assets/whisper/ggml-base.bin" | sha256sum --check
       - name: Verify NLLB candidate manifest consistency
         run: python3 scripts/verify_model_manifest.py
 

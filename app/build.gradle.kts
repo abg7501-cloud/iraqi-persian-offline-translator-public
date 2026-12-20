@@ -16,8 +16,8 @@ android {
         minSdk = 24
         targetSdk = 35
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
         // Debug keeps x86_64 for CI emulators; the distributed Release is ARM64 only.
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
