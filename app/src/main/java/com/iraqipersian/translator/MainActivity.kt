@@ -570,6 +570,16 @@ class MainActivity : Activity() {
             return
         }
         val iraqiToPersian = if (sourceTop) iraqiAtTop else !iraqiAtTop
+        // NLLB is a large CPU-bound model. Running it for every partial Whisper
+        // hypothesis can queue several expensive generations while the user is
+        // still speaking, then make the final result wait behind stale previews.
+        // Keep live previews limited to already-reviewed phrasebook entries;
+        // run NLLB once, against the final transcript, after recording stops.
+        if (livePreview && OfflinePhrasebook.translateIfKnown(input, iraqiToPersian) == null) {
+            target.text.clear()
+            clearLatestResult()
+            return
+        }
         // Remove the previous result immediately so a failed new request cannot
         // leave stale output looking like the translation of the current input.
         target.text.clear()
