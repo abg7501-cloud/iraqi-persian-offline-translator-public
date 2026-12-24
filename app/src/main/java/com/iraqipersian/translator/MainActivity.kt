@@ -565,11 +565,22 @@ class MainActivity : Activity() {
             toast("ابتدا متن را وارد کنید.")
             return
         }
+        val iraqiToPersian = if (sourceTop) iraqiAtTop else !iraqiAtTop
+        // NLLB is a large CPU-bound model. Running it for every partial Whisper
+        // hypothesis can queue several expensive generations while the user is
+        // still speaking, then make the final result wait behind stale previews.
+        // Reject unknown live previews BEFORE acquiring the translation lock;
+        // otherwise this early return would leave translationInProgress stuck true.
+        // The final transcript still follows the normal full translation path.
+        if (livePreview && OfflinePhrasebook.translateIfKnown(input, iraqiToPersian) == null) {
+            target.text.clear()
+            clearLatestResult()
+            return
+        }
         if (!translationInProgress.compareAndSet(false, true)) {
             toast("ترجمهٔ قبلی هنوز در حال انجام است.")
             return
         }
-        val iraqiToPersian = if (sourceTop) iraqiAtTop else !iraqiAtTop
         // Remove the previous result immediately so a failed new request cannot
         // leave stale output looking like the translation of the current input.
         target.text.clear()

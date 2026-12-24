@@ -6,6 +6,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -135,6 +136,23 @@ class MainActivityTranslationFlowTest {
                 check(backupDirectory.renameTo(modelDirectory)) {
                     "Could not restore staged NLLB package after phrasebook-only test"
                 }
+            }
+        }
+    }
+
+    @Test
+    fun unknownLiveSpeechPreviewDoesNotStartExpensiveNllbGeneration() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                editor(activity, "bottom").setText("این یک جملهٔ آزمایشی ناشناخته است")
+                invoke(activity, "translateFrom", false, false, true)
+
+                val inProgress = MainActivity::class.java
+                    .getDeclaredField("translationInProgress")
+                    .apply { isAccessible = true }
+                    .get(activity) as java.util.concurrent.atomic.AtomicBoolean
+                assertFalse("Unknown partial speech must not start NLLB inference", inProgress.get())
+                assertEquals("", editor(activity, "top").text.toString())
             }
         }
     }
