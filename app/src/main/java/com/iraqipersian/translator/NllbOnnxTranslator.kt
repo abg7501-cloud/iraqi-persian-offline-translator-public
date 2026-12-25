@@ -194,6 +194,8 @@ internal class NllbOnnxTranslator private constructor(
         private const val ATTENTION_HEADS = 16L
         private const val HEAD_DIMENSION = 64L
         private const val EOS_TOKEN_ID = 2L
+        private const val CPU_INTRA_OP_THREADS = 2
+        private const val CPU_INTER_OP_THREADS = 1
         private const val DEFAULT_MAX_NEW_TOKENS = 128
         private const val MAX_ALLOWED_NEW_TOKENS = 256
 
@@ -217,12 +219,24 @@ internal class NllbOnnxTranslator private constructor(
             var decoder: OrtSession? = null
             var tokenizer: HuggingFaceTokenizer? = null
             try {
-                val encoderSession = environment.createSession(encoderFile.absolutePath)
-                encoder = encoderSession
-                val decoderSession = environment.createSession(
-                    decoderFile.absolutePath
-                )
-                decoder = decoderSession
+                // Match the conservative CPU settings used by the pinned reference
+                // smoke test. Explicit limits avoid letting ONNX Runtime create a large
+                // worker pool on phones, where each autoregressive decoder step is small.
+                val sessionOptions = OrtSession.SessionOptions()
+                val encoderSession: OrtSession
+                val decoderSession: OrtSession
+                try {
+                    sessionOptions.setIntraOpNumThreads(CPU_INTRA_OP_THREADS)
+                    sessionOptions.setInterOpNumThreads(CPU_INTER_OP_THREADS)
+                    sessionOptions.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+                    sessionOptions.setExecutionMode(OrtSession.SessionOptions.ExecutionMode.SEQUENTIAL)
+                    encoderSession = environment.createSession(encoderFile.absolutePath, sessionOptions)
+                    encoder = encoderSession
+                    decoderSession = environment.createSession(decoderFile.absolutePath, sessionOptions)
+                    decoder = decoderSession
+                } finally {
+                    sessionOptions.close()
+                }
                 require(encoderSession.inputInfo.keys.containsAll(setOf("input_ids", "attention_mask"))) {
                     "Unexpected NLLB encoder inputs"
                 }
