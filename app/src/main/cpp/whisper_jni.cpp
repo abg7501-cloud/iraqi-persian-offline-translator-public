@@ -44,7 +44,8 @@ Java_com_iraqipersian_translator_WhisperNative_transcribe(
     const unsigned int hardware_threads = std::thread::hardware_concurrency();
     const unsigned int usable_threads = hardware_threads == 0 ? 2U : hardware_threads;
     params.n_threads = static_cast<int>(std::clamp(usable_threads, 1U, 4U));
-    params.max_tokens = 128;
+    // Leave room for complete multi-clause utterances instead of clipping longer transcripts.
+    params.max_tokens = 256;
     params.temperature_inc = 0.0f;
     params.language = lang;
 
