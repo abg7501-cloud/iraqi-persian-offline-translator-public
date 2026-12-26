@@ -196,7 +196,7 @@ internal class NllbOnnxTranslator private constructor(
         private const val EOS_TOKEN_ID = 2L
         private const val CPU_INTRA_OP_THREADS = 2
         private const val CPU_INTER_OP_THREADS = 1
-        private const val DEFAULT_MAX_NEW_TOKENS = 128
+        private const val DEFAULT_MAX_NEW_TOKENS = 256
         private const val MAX_ALLOWED_NEW_TOKENS = 256
 
         fun open(modelDirectory: File): NllbOnnxTranslator {
