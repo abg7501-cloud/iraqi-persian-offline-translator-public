@@ -37,10 +37,27 @@ class NllbOnnxRuntimeInstrumentedTest {
                 iraqiToPersian = false,
                 maxNewTokens = 32
             )
+            // Regression guard for the reported symptom: a multi-sentence input
+            // must not silently collapse to a translation of only its final sentence.
+            val multiSentencePersian = translator.translate(
+                "سلام. من امروز به بازار می‌روم.",
+                iraqiToPersian = false,
+                maxNewTokens = 96
+            )
+            val finalSentenceOnly = translator.translate(
+                "من امروز به بازار می‌روم.",
+                iraqiToPersian = false,
+                maxNewTokens = 96
+            )
 
             assertFalse("Iraqi greeting inference returned an empty string", iraqiGreeting.isBlank())
             assertFalse("Iraqi question inference returned an empty string", iraqiQuestion.isBlank())
             assertFalse("Persian-to-Iraqi inference returned an empty string", persianGreeting.isBlank())
+            assertFalse("Multi-sentence Persian-to-Iraqi inference returned an empty string", multiSentencePersian.isBlank())
+            assertTrue(
+                "The full multi-sentence input should not collapse to the final sentence alone: full='$multiSentencePersian', final='$finalSentenceOnly'",
+                multiSentencePersian.trim() != finalSentenceOnly.trim()
+            )
 
             android.util.Log.i("NllbRuntimeSmoke", "acm_Arab => pes_Arab [شلونك؟]: $iraqiGreeting")
             android.util.Log.i("NllbRuntimeSmoke", "acm_Arab => pes_Arab [وين رايح؟]: $iraqiQuestion")
