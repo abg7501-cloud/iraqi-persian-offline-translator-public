@@ -50,6 +50,19 @@ class MainActivityTranslationFlowTest {
             awaitUiResult(scenario, { it == "شلونك؟" }) { activity ->
                 assertEquals("شلونك؟", editor(activity, "top").text.toString())
                 assertEquals("شلونك؟", textView(activity, "resultBubble").text.toString())
+                invoke(activity, "copyLatestTranslation")
+                val clipboard = activity.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
+                    as android.content.ClipboardManager
+                assertEquals(
+                    "The result copy action must copy the translated Arabic text",
+                    "شلونك؟",
+                    clipboard.primaryClip?.getItemAt(0)?.text?.toString()
+                )
+                assertEquals("کپی متن ترجمه‌شده", textView(activity, "resultCopyAction").contentDescription)
+                assertEquals(
+                    "اشتراک‌گذاری متن ترجمه‌شده",
+                    textView(activity, "resultShareAction").contentDescription
+                )
             }
         }
     }
