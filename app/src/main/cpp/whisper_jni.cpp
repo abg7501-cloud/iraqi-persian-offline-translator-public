@@ -38,7 +38,9 @@ Java_com_iraqipersian_translator_WhisperNative_transcribe(
     params.print_progress = false;
     params.print_timestamps = false;
     params.translate = false;
-    params.no_context = true;
+    // Carry context across Whisper segments so later clauses are less likely
+    // to be treated as unrelated fragments of the same utterance.
+    params.no_context = false;
     params.single_segment = false;
     // Use available CPU cores without oversubscribing small phones.
     const unsigned int hardware_threads = std::thread::hardware_concurrency();
