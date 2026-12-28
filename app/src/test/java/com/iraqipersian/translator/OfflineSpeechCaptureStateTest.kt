@@ -49,8 +49,6 @@ class OfflineSpeechCaptureStateTest {
         assertFalse(state.isCaptureRequested())
         assertFalse(state.isRecording())
     }
-}
-
     @Test
     fun partialTranscriptOnlyGrowsAndDoesNotReplaceEarlierWords() {
         assertTrue(WhisperPartialTranscriptPolicy.shouldReplace("", "سلام حال"))
@@ -59,3 +57,4 @@ class OfflineSpeechCaptureStateTest {
         assertFalse(WhisperPartialTranscriptPolicy.shouldReplace("سلام حال", "سلام خانم"))
         assertFalse(WhisperPartialTranscriptPolicy.shouldReplace("سلام حال", "سلام حال؟"))
     }
+}
