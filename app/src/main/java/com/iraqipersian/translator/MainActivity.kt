@@ -236,7 +236,6 @@ class MainActivity : Activity() {
             textSize = 17f
             gravity = Gravity.CENTER
             minHeight = dp(42)
-            maxLines = 5
             textDirection = View.TEXT_DIRECTION_FIRST_STRONG
             setTextColor(Color.BLACK)
             background = rounded(Color.WHITE, 20).also {
