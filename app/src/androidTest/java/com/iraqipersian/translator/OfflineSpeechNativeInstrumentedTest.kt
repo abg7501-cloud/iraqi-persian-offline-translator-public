@@ -31,9 +31,9 @@ class OfflineSpeechNativeInstrumentedTest {
         assertNotEquals("Whisper model must load before inference", 0L, handle)
         try {
             listOf(
-                "fa" to "speech-fixtures/fa.wav",
-                "ar" to "speech-fixtures/ar.wav"
-            ).forEach { (language, assetPath) ->
+                Triple("fa", "speech-fixtures/fa.wav", listOf("سلام", "کمک")),
+                Triple("ar", "speech-fixtures/ar.wav", listOf("مرحبا", "السوق"))
+            ).forEach { (language, assetPath, expectedParts) ->
                 val testAssets = InstrumentationRegistry.getInstrumentation().context.assets
                 val pcm = readMonoPcm16k(testAssets.open(assetPath).use { it.readBytes() })
                 assertTrue("$language fixture must contain enough audio", pcm.size >= 8_000)
@@ -42,6 +42,12 @@ class OfflineSpeechNativeInstrumentedTest {
                     "Whisper must produce non-empty $language transcription from generated speech audio",
                     transcript.isNotBlank()
                 )
+                expectedParts.forEach { expected ->
+                    assertTrue(
+                        "$language final transcript should preserve '$expected' from the complete two-clause fixture; got: $transcript",
+                        transcript.contains(expected, ignoreCase = true)
+                    )
+                }
             }
         } finally {
             native.releaseModel(handle)

@@ -1,5 +1,6 @@
 package com.iraqipersian.translator
 
+import java.text.Normalizer
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -35,4 +36,28 @@ internal class OfflineSpeechCaptureState {
         captureRequested.set(false)
         recording.set(false)
     }
+}
+
+
+/**
+ * Prevents live Whisper hypotheses from repeatedly replacing words that were
+ * already shown. A final full-audio transcript is still allowed to correct them.
+ */
+internal object WhisperPartialTranscriptPolicy {
+    fun shouldReplace(current: String, candidate: String): Boolean {
+        val next = normalize(candidate)
+        if (next.isBlank()) return false
+        val previous = normalize(current)
+        if (previous.isBlank()) return true
+        return next.length > previous.length && next.startsWith("$previous ")
+    }
+
+    private fun normalize(value: String): String =
+        Normalizer.normalize(value, Normalizer.Form.NFKC)
+            .replace('ي', 'ی')
+            .replace('ك', 'ک')
+            .replace("\u200c", " ")
+            .replace(Regex("[\\p{Punct}\\p{P}؟،؛…]+"), " ")
+            .replace(Regex("[\\s\\p{Z}]+"), " ")
+            .trim()
 }

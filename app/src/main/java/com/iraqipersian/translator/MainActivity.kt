@@ -70,6 +70,9 @@ class MainActivity : Activity() {
     private lateinit var historyContainer: LinearLayout
     private lateinit var favoritesContainer: LinearLayout
     private lateinit var resultBubble: TextView
+    private lateinit var resultCopyAction: TextView
+    private lateinit var resultShareAction: TextView
+    private var latestTranslationReady = false
     private val savedPrefs by lazy { getSharedPreferences("translator_saved_items", Context.MODE_PRIVATE) }
 
     companion object {
@@ -94,25 +97,17 @@ class MainActivity : Activity() {
             this,
             onPartialResult = { forTop, transcript ->
                 val source = if (forTop) top else bottom
-                if (source.text.toString() != transcript) source.setText(transcript)
-                clearLatestResult()
-                liveTranslationRunnable?.let(liveTranslationHandler::removeCallbacks)
-                val update = object : Runnable {
-                    override fun run() {
-                        if (isFinishing || isDestroyed || source.text.toString() != transcript) return
-                        if (translationInProgress.get()) {
-                            liveTranslationHandler.postDelayed(this, 400)
-                        } else {
-                            translateFrom(forTop, autoSpeak = false, livePreview = true)
-                        }
-                    }
+                // Partial Whisper hypotheses may revise earlier words. Only display
+                // a strictly growing prefix; the final transcript below can correct it.
+                if (WhisperPartialTranscriptPolicy.shouldReplace(source.text.toString(), transcript)) {
+                    source.setText(transcript)
                 }
-                liveTranslationRunnable = update
-                liveTranslationHandler.postDelayed(update, 900)
             },
             onResult = { forTop, transcript ->
                 liveTranslationRunnable?.let(liveTranslationHandler::removeCallbacks)
                 val source = if (forTop) top else bottom
+                // Always accept the final full-audio decode, even when it corrects
+                // an earlier partial hypothesis.
                 source.setText(transcript)
                 clearLatestResult()
                 toast("گفتار نهایی شد؛ ترجمهٔ کامل می‌شود…")
@@ -140,6 +135,8 @@ class MainActivity : Activity() {
             latestResultText = savedInstanceState.getString(STATE_LATEST_RESULT, "").orEmpty()
             latestResultAtTop = savedInstanceState.getBoolean(STATE_LATEST_RESULT_TOP, false)
             latestSourceText = savedInstanceState.getString(STATE_LATEST_SOURCE, "").orEmpty()
+            latestTranslationReady = latestResultText.isNotBlank() && latestSourceText.isNotBlank() &&
+                (if (latestResultAtTop) top.text.toString() else bottom.text.toString()) == latestResultText
             if (latestResultText.isNotBlank()) showLatestText(latestResultText)
         }
     }
@@ -239,7 +236,6 @@ class MainActivity : Activity() {
             textSize = 17f
             gravity = Gravity.CENTER
             minHeight = dp(42)
-            maxLines = 5
             textDirection = View.TEXT_DIRECTION_FIRST_STRONG
             setTextColor(Color.BLACK)
             background = rounded(Color.WHITE, 20).also {
@@ -254,8 +250,35 @@ class MainActivity : Activity() {
             leftMargin = dp(42)
             rightMargin = dp(42)
             topMargin = dp(7)
-            bottomMargin = dp(7)
+            bottomMargin = dp(3)
         })
+        val resultActions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        resultCopyAction = TextView(this).apply {
+            text = "کپی ترجمه"
+            contentDescription = "کپی متن ترجمه‌شده"
+            isFocusable = true
+            isClickable = true
+            textSize = 13f
+            gravity = Gravity.CENTER
+            setTextColor(teal)
+            setOnClickListener { copyLatestTranslation() }
+        }
+        resultShareAction = TextView(this).apply {
+            text = "اشتراک‌گذاری ترجمه"
+            contentDescription = "اشتراک‌گذاری متن ترجمه‌شده"
+            isFocusable = true
+            isClickable = true
+            textSize = 13f
+            gravity = Gravity.CENTER
+            setTextColor(teal)
+            setOnClickListener { shareLatestTranslation() }
+        }
+        resultActions.addView(resultCopyAction, LinearLayout.LayoutParams(0, dp(34), 1f))
+        resultActions.addView(resultShareAction, LinearLayout.LayoutParams(0, dp(34), 1f))
+        lower.addView(resultActions, LinearLayout.LayoutParams(-1, dp(34)))
         lower.addView(bottom, LinearLayout.LayoutParams(-1, dp(76)))
         lower.addView(fieldActions(false), LinearLayout.LayoutParams(-1, dp(34)).apply {
             bottomMargin = dp(5)
@@ -395,6 +418,7 @@ class MainActivity : Activity() {
         latestResultText = ""
         latestSourceText = ""
         latestResultAtTop = false
+        latestTranslationReady = false
         if (::resultBubble.isInitialized) {
             resultBubble.text = "برای ترجمه، متن را وارد کنید و گزینهٔ ترجمه را بزنید"
         }
@@ -465,6 +489,7 @@ class MainActivity : Activity() {
             latestResultAtTop = true
             latestSourceText = source
         }
+        latestTranslationReady = true
         updateLabels()
     }
 
@@ -662,6 +687,7 @@ class MainActivity : Activity() {
                             }
                             else -> {
                                 target.setText(translated)
+                                latestTranslationReady = true
                                 if (!livePreview) {
                                     saveHistory(
                                         if (iraqiToPersian) "عربی عراقی" else "فارسی",
@@ -1182,6 +1208,9 @@ class MainActivity : Activity() {
         if (!::topMic.isInitialized || !::bottomMic.isInitialized) return
         val target = activeSpeechTop
         if (recording && target != null) {
+            val source = if (target) top else bottom
+            source.text.clear()
+            clearLatestResult()
             val mic = if (target) topMic else bottomMic
             mic.text = "🔴\nدر حال ضبط\nبرای پایان لمس کن"
             mic.alpha = 0.75f
@@ -1280,6 +1309,29 @@ class MainActivity : Activity() {
         }
         val result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "offline-$localeTag")
         if (result == TextToSpeech.ERROR) toast("پخش گفتار شروع نشد.")
+    }
+
+    private fun latestTranslationText(): String {
+        if (!latestTranslationReady) return ""
+        return (if (latestResultAtTop) top else bottom).text.toString()
+    }
+
+    private fun copyLatestTranslation() {
+        val translated = latestTranslationText()
+        if (translated.isBlank()) {
+            toast("ترجمه‌ای برای کپی وجود ندارد.")
+            return
+        }
+        copy(translated)
+    }
+
+    private fun shareLatestTranslation() {
+        val translated = latestTranslationText()
+        if (translated.isBlank()) {
+            toast("ترجمه‌ای برای اشتراک‌گذاری وجود ندارد.")
+            return
+        }
+        share(translated)
     }
 
     private fun copy(text: String) {

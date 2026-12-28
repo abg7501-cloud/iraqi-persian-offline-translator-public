@@ -24,7 +24,7 @@ internal class OfflineSpeechController(
     companion object {
         private const val SAMPLE_RATE = 16000
         private const val MAX_SECONDS = 30
-        private const val PARTIAL_INTERVAL_MS = 1600L
+        private const val PARTIAL_INTERVAL_MS = 2500L
         private const val MIN_PARTIAL_SAMPLES = SAMPLE_RATE * 2
         private const val MODEL_SHA256 = "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe"
     }
@@ -98,7 +98,9 @@ internal class OfflineSpeechController(
                         while (captureState.isCaptureRequested() && !closed) {
                             Thread.sleep(PARTIAL_INTERVAL_MS)
                             val snapshot = synchronized(sampleLock) {
-                                if (sampleCount >= MIN_PARTIAL_SAMPLES && sampleCount > lastDecodedCount) {
+                                if (sampleCount >= MIN_PARTIAL_SAMPLES &&
+                                    sampleCount - lastDecodedCount >= MIN_PARTIAL_SAMPLES
+                                ) {
                                     samples.copyOf(sampleCount).also { lastDecodedCount = sampleCount }
                                 } else null
                             } ?: continue
