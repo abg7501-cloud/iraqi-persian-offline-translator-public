@@ -92,24 +92,8 @@ class MainActivity : Activity() {
         createUi()
         offlineSpeech = OfflineSpeechController(
             this,
-            onPartialResult = { forTop, transcript ->
-                val source = if (forTop) top else bottom
-                if (source.text.toString() != transcript) source.setText(transcript)
-                clearLatestResult()
-                liveTranslationRunnable?.let(liveTranslationHandler::removeCallbacks)
-                val update = object : Runnable {
-                    override fun run() {
-                        if (isFinishing || isDestroyed || source.text.toString() != transcript) return
-                        if (translationInProgress.get()) {
-                            liveTranslationHandler.postDelayed(this, 400)
-                        } else {
-                            translateFrom(forTop, autoSpeak = false, livePreview = true)
-                        }
-                    }
-                }
-                liveTranslationRunnable = update
-                liveTranslationHandler.postDelayed(update, 900)
-            },
+            // No unstable rolling hypotheses: show and translate only the completed utterance.
+            onPartialResult = { _, _ -> },
             onResult = { forTop, transcript ->
                 liveTranslationRunnable?.let(liveTranslationHandler::removeCallbacks)
                 val source = if (forTop) top else bottom
@@ -255,6 +239,33 @@ class MainActivity : Activity() {
             rightMargin = dp(42)
             topMargin = dp(7)
             bottomMargin = dp(7)
+        })
+        val resultActions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            listOf(
+                "کپی ترجمه" to { copy(latestResultText) },
+                "اشتراک‌گذاری ترجمه" to { share(latestResultText) }
+            ).forEach { (caption, action) ->
+                addView(TextView(this@MainActivity).apply {
+                    text = caption
+                    contentDescription = caption
+                    isFocusable = true
+                    isClickable = true
+                    gravity = Gravity.CENTER
+                    textSize = 13f
+                    setTextColor(teal)
+                    setPadding(dp(12), dp(6), dp(12), dp(6))
+                    setOnClickListener {
+                        if (latestResultText.isBlank()) toast("هنوز ترجمه‌ای برای کپی یا اشتراک‌گذاری وجود ندارد.")
+                        else action()
+                    }
+                }, LinearLayout.LayoutParams(0, dp(36), 1f))
+            }
+        }
+        lower.addView(resultActions, LinearLayout.LayoutParams(-1, dp(36)).apply {
+            leftMargin = dp(35)
+            rightMargin = dp(35)
         })
         lower.addView(bottom, LinearLayout.LayoutParams(-1, dp(76)))
         lower.addView(fieldActions(false), LinearLayout.LayoutParams(-1, dp(34)).apply {

@@ -52,8 +52,7 @@ internal class OfflineSpeechController(
         }
         val thread = Thread {
             var localRecorder: AudioRecord? = null
-            var inferenceThread: Thread? = null
-            try {
+                try {
                 check(!closed) { "برنامه در حال بسته‌شدن است." }
                 val model = bundledModelFile()
                 if (modelContext == 0L) {
@@ -90,44 +89,8 @@ internal class OfflineSpeechController(
                 var sampleCount = 0
                 val language = OfflineSpeechLanguage.whisperCode(isIraqi)
 
-                // Recognition runs separately so slow model inference never blocks microphone reads.
-                inferenceThread = Thread {
-                    var lastDecodedCount = 0
-                    var lastPartial = ""
-                    try {
-                        while (captureState.isCaptureRequested() && !closed) {
-                            Thread.sleep(PARTIAL_INTERVAL_MS)
-                            val snapshot = synchronized(sampleLock) {
-                                if (sampleCount >= MIN_PARTIAL_SAMPLES && sampleCount > lastDecodedCount) {
-                                    samples.copyOf(sampleCount).also { lastDecodedCount = sampleCount }
-                                } else null
-                            } ?: continue
-                            val partial = native.transcribe(modelContext, snapshot, language).trim()
-                            if (partial.isNotBlank() && partial != lastPartial && !closed) {
-                                lastPartial = partial
-                                main.post { if (!closed) onPartialResult(forTop, partial) }
-                            }
-                        }
-                        val finalAudio = synchronized(sampleLock) { samples.copyOf(sampleCount) }
-                        if (!closed) {
-                            if (finalAudio.size >= SAMPLE_RATE / 2) {
-                                val transcript = native.transcribe(modelContext, finalAudio, language).trim()
-                                if (transcript.isBlank()) {
-                                    main.post { if (!closed) onError("متنی از صدا تشخیص داده نشد؛ نزدیک‌تر و واضح‌تر صحبت کن.") }
-                                } else {
-                                    main.post { if (!closed) onResult(forTop, transcript) }
-                                }
-                            } else {
-                                main.post { if (!closed) onError("صدای کافی ضبط نشد؛ دوباره تلاش کن.") }
-                            }
-                        }
-                    } catch (error: Exception) {
-                        captureState.cancel()
-                        runCatching { recorder?.stop() }
-                        if (!closed) main.post { onError(error.message ?: "تشخیص زندهٔ گفتار ناموفق بود.") }
-                    }
-                }.apply { name = "offline-whisper-live"; start() }
-
+                // Capture the complete utterance first. Re-decoding growing audio
+                // produced unstable partial text and competed with final inference.
                 val shortBuffer = ShortArray(2048)
                 val deadline = System.currentTimeMillis() + MAX_SECONDS * 1000L
                 while (captureState.isCaptureRequested() && !closed &&
@@ -155,13 +118,23 @@ internal class OfflineSpeechController(
                 localRecorder.release()
                 localRecorder = null
                 recorder = null
-                inferenceThread.join()
-                if (!closed && System.currentTimeMillis() >= deadline) {
-                    main.post { if (!closed) onError("ضبط پس از ۳۰ ثانیه متوقف شد؛ برای ادامه دوباره میکروفون را روشن کن.") }
+                if (!closed) {
+                    val finalAudio = synchronized(sampleLock) { samples.copyOf(sampleCount) }
+                    if (System.currentTimeMillis() >= deadline) {
+                        main.post { if (!closed) onError("ضبط پس از ۳۰ ثانیه متوقف شد؛ برای ادامه دوباره میکروفون را روشن کن.") }
+                    } else if (finalAudio.size < SAMPLE_RATE / 2) {
+                        main.post { if (!closed) onError("صدای کافی ضبط نشد؛ دوباره تلاش کن.") }
+                    } else {
+                        val transcript = native.transcribe(modelContext, finalAudio, language).trim()
+                        if (transcript.isBlank()) {
+                            main.post { if (!closed) onError("متنی از صدا تشخیص داده نشد؛ نزدیک‌تر و واضح‌تر صحبت کن.") }
+                        } else {
+                            main.post { if (!closed) onResult(forTop, transcript) }
+                        }
+                    }
                 }
             } catch (error: Exception) {
                 captureState.cancel()
-                runCatching { inferenceThread?.join() }
                 if (!closed) main.post { onError(error.message ?: "تشخیص گفتار ناموفق بود.") }
             } finally {
                 captureState.cancel()
