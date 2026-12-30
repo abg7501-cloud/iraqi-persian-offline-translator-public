@@ -92,8 +92,16 @@ class MainActivity : Activity() {
         createUi()
         offlineSpeech = OfflineSpeechController(
             this,
-            // No unstable rolling hypotheses: show and translate only the completed utterance.
-            onPartialResult = { _, _ -> },
+            // Show incremental Whisper hypotheses while speaking; run translation only
+            // once on the final transcript so NLLB does not compete with recognition.
+            onPartialResult = { forTop, transcript ->
+                val source = if (forTop) top else bottom
+                if (source.text.toString() != transcript) {
+                    source.setText(transcript)
+                    source.setSelection(source.text.length)
+                }
+                clearLatestResult()
+            },
             onResult = { forTop, transcript ->
                 liveTranslationRunnable?.let(liveTranslationHandler::removeCallbacks)
                 val source = if (forTop) top else bottom

@@ -52,7 +52,8 @@ internal class OfflineSpeechController(
         }
         val thread = Thread {
             var localRecorder: AudioRecord? = null
-                try {
+            var inferenceThread: Thread? = null
+            try {
                 check(!closed) { "برنامه در حال بسته‌شدن است." }
                 val model = bundledModelFile()
                 if (modelContext == 0L) {
@@ -89,8 +90,30 @@ internal class OfflineSpeechController(
                 var sampleCount = 0
                 val language = OfflineSpeechLanguage.whisperCode(isIraqi)
 
-                // Capture the complete utterance first. Re-decoding growing audio
-                // produced unstable partial text and competed with final inference.
+                // Keep microphone capture independent from Whisper inference. Partial
+                // hypotheses are refreshed less often to avoid starving audio capture.
+                inferenceThread = Thread {
+                    var lastDecodedCount = 0
+                    var lastPartial = ""
+                    try {
+                        while (captureState.isCaptureRequested() && !closed) {
+                            Thread.sleep(PARTIAL_INTERVAL_MS)
+                            val snapshot = synchronized(sampleLock) {
+                                if (sampleCount >= MIN_PARTIAL_SAMPLES && sampleCount - lastDecodedCount >= SAMPLE_RATE) {
+                                    samples.copyOf(sampleCount).also { lastDecodedCount = sampleCount }
+                                } else null
+                            } ?: continue
+                            val partial = native.transcribe(modelContext, snapshot, language).trim()
+                            if (partial.isNotBlank() && partial != lastPartial && !closed) {
+                                lastPartial = partial
+                                main.post { if (!closed && captureState.isCaptureRequested()) onPartialResult(forTop, partial) }
+                            }
+                        }
+                    } catch (error: Exception) {
+                        if (!closed) main.post { onError(error.message ?: "تشخیص زندهٔ گفتار ناموفق بود.") }
+                    }
+                }.apply { name = "offline-whisper-live"; start() }
+
                 val shortBuffer = ShortArray(2048)
                 val deadline = System.currentTimeMillis() + MAX_SECONDS * 1000L
                 while (captureState.isCaptureRequested() && !closed &&
@@ -118,6 +141,7 @@ internal class OfflineSpeechController(
                 localRecorder.release()
                 localRecorder = null
                 recorder = null
+                inferenceThread?.join()
                 if (!closed) {
                     val finalAudio = synchronized(sampleLock) { samples.copyOf(sampleCount) }
                     if (System.currentTimeMillis() >= deadline) {
@@ -135,6 +159,7 @@ internal class OfflineSpeechController(
                 }
             } catch (error: Exception) {
                 captureState.cancel()
+                runCatching { inferenceThread?.join() }
                 if (!closed) main.post { onError(error.message ?: "تشخیص گفتار ناموفق بود.") }
             } finally {
                 captureState.cancel()
