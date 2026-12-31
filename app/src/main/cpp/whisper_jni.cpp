@@ -48,6 +48,14 @@ Java_com_iraqipersian_translator_WhisperNative_transcribe(
     params.max_tokens = 256;
     params.temperature_inc = 0.0f;
     params.language = lang;
+    // A short language-specific context prompt helps the multilingual base model
+    // preserve colloquial Persian and Iraqi Arabic wording and native script.
+    // Keep the string alive for the full whisper_full call.
+    const std::string initial_prompt =
+            (std::string(lang) == "fa")
+            ? "گفتار به زبان فارسی محاوره‌ای است. متن را کامل و دقیق با خط فارسی بنویس؛ واژه‌ها را حذف نکن."
+            : "الكلام باللهجة العراقية المحكية. اكتب النص كاملاً بدقة وبالخط العربي ولا تحذف الكلمات.";
+    params.initial_prompt = initial_prompt.c_str();
 
     const int status = whisper_full(ctx, params, samples.data(), count);
     env->ReleaseStringUTFChars(language, lang);
